@@ -496,7 +496,99 @@ class _SettingsTabState extends State<SettingsTab> {
             ],
           ),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 18),
+
+          // كارت هوية المستخدم والذاكرة الشخصية
+          Consumer<DataProvider>(
+            builder: (context, data, _) {
+              final auth = context.watch<AuthProvider>();
+              final effectiveName = (data.userName.isNotEmpty && data.userName != 'مستخدم')
+                  ? data.userName
+                  : ((auth.user?.name.isNotEmpty == true && auth.user!.name != 'مستخدم دوّنلي') ? auth.user!.name : 'مستخدم دوّنلي');
+              final avatarLetter = effectiveName.isNotEmpty ? effectiveName[0] : 'د';
+
+              return SketchCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 36,
+                              height: 36,
+                              decoration: const BoxDecoration(
+                                color: AppColors.brandTint,
+                                shape: BoxShape.circle,
+                              ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                avatarLetter,
+                                style: GoogleFonts.lemonada(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.brandDeep,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  effectiveName,
+                                  style: GoogleFonts.tajawal(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.ink,
+                                  ),
+                                ),
+                                Text(
+                                  '${data.userCountry} • عملة الحساب: ${data.userCurrency}',
+                                  style: GoogleFonts.tajawal(
+                                    fontSize: 12,
+                                    color: AppColors.inkMuted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppColors.brandWash,
+                            borderRadius: BorderRadius.circular(AppRadii.pill),
+                            border: Border.all(color: AppColors.brandTint),
+                          ),
+                          child: Text(
+                            '${data.profileFacts.length} حقائق مسجلة',
+                            style: GoogleFonts.tajawal(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.brandDeep,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'يتعلم دوّنلي تفاصيل هويتك وحياتك ويحفظها في ذاكرته الدائمة لتخصيص الردود وتنظيم دفترك.',
+                      style: GoogleFonts.tajawal(
+                        fontSize: 12,
+                        color: AppColors.inkMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+
+          const SizedBox(height: 16),
 
           // 2. كارت مزود الذكاء الاصطناعي (AI Provider Settings)
           SketchCard(

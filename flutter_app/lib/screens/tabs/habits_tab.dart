@@ -39,70 +39,73 @@ class HabitsTab extends StatelessWidget {
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             border: Border(top: BorderSide(color: AppColors.ink, width: 2)),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'عادة جديدة 🔁',
-                style: GoogleFonts.lemonada(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.ink,
+          child: SingleChildScrollView(
+            physics: const ClampingScrollPhysics(),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'عادة جديدة 🔁',
+                  style: GoogleFonts.lemonada(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.ink,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: titleCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'اسم العادة',
-                  hintText: 'مثال: قراءة ٢٠ دقيقة / رياضة الصباح',
+                const SizedBox(height: 16),
+                TextField(
+                  controller: titleCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'اسم العادة',
+                    hintText: 'مثال: قراءة 20 دقيقة / سبور تاع الصباح',
+                  ),
                 ),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                'اختر أيقونة:',
-                style: GoogleFonts.tajawal(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.inkMuted,
+                const SizedBox(height: 14),
+                Text(
+                  'اختر أيقونة:',
+                  style: GoogleFonts.tajawal(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.inkMuted,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 10,
-                children: icons.map((ico) {
-                  final isSelected = selectedIcon == ico;
-                  return InkWell(
-                    onTap: () => setModalState(() => selectedIcon = ico),
-                    child: Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: isSelected ? AppColors.habitsWash : AppColors.surfaceCard,
-                        border: Border.all(
-                          color: isSelected ? AppColors.habits : AppColors.hairline,
-                          width: 1.5,
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 10,
+                  children: icons.map((ico) {
+                    final isSelected = selectedIcon == ico;
+                    return InkWell(
+                      onTap: () => setModalState(() => selectedIcon = ico),
+                      child: Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: isSelected ? AppColors.habitsWash : AppColors.surfaceCard,
+                          border: Border.all(
+                            color: isSelected ? AppColors.habits : AppColors.hairline,
+                            width: 1.5,
+                          ),
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                        borderRadius: BorderRadius.circular(12),
+                        alignment: Alignment.center,
+                        child: Text(ico, style: const TextStyle(fontSize: 22)),
                       ),
-                      alignment: Alignment.center,
-                      child: Text(ico, style: const TextStyle(fontSize: 22)),
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 24),
-              SketchButton.primary(
-                text: 'إضافة العادة',
-                onPressed: () async {
-                  final title = titleCtrl.text.trim();
-                  if (title.isEmpty) return;
-                  await context.read<DataProvider>().addHabit(title, icon: selectedIcon);
-                  if (ctx.mounted) Navigator.pop(ctx);
-                },
-              ),
-            ],
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 24),
+                SketchButton.primary(
+                  text: '✓ زيد العادة',
+                  onPressed: () async {
+                    final title = titleCtrl.text.trim();
+                    if (title.isEmpty) return;
+                    await context.read<DataProvider>().addHabit(title, icon: selectedIcon);
+                    if (ctx.mounted) Navigator.pop(ctx);
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -129,37 +132,40 @@ class HabitsTab extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: AppColors.habitsWash,
-                      borderRadius: BorderRadius.circular(AppRadii.pill),
-                      border: Border.all(color: AppColors.habitsTint),
-                    ),
-                    child: Text(
-                      'عالم العادات',
-                      style: GoogleFonts.tajawal(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.habitsDeep,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppColors.habitsWash,
+                        borderRadius: BorderRadius.circular(AppRadii.pill),
+                        border: Border.all(color: AppColors.habitsTint),
+                      ),
+                      child: Text(
+                        'عالم العادات',
+                        style: GoogleFonts.tajawal(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.habitsDeep,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'كل يوم تُكمل،\nوالشعلة تكبر',
-                    style: GoogleFonts.lemonada(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.ink,
-                      height: 1.3,
+                    const SizedBox(height: 6),
+                    Text(
+                      'كل يوم تكمّل،\nوالشعلة تكبر 🔥',
+                      style: GoogleFonts.lemonada(
+                        fontSize: 21,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.ink,
+                        height: 1.3,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               SketchButton.secondary(
                 text: 'عادة جديدة +',
                 isSmall: true,
@@ -226,7 +232,7 @@ class HabitsTab extends StatelessWidget {
                   const Text('✨', style: TextStyle(fontSize: 40)),
                   const SizedBox(height: 10),
                   Text(
-                    'لسه معندكش عادات مسجلة',
+                    'مازال ما عندك حتى عادة مسجلة',
                     style: GoogleFonts.lemonada(
                       fontWeight: FontWeight.bold,
                       fontSize: 15,
@@ -235,7 +241,7 @@ class HabitsTab extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'ابدأ أضف عادة جديدة تتابع التزامك فيها كل يوم.',
+                    'ابدا زيد عادة جديدة وتبع التزامك بيها كل يوم.',
                     style: GoogleFonts.tajawal(
                       fontSize: 12.5,
                       color: AppColors.inkFaint,
@@ -289,48 +295,51 @@ class HabitsTab extends StatelessWidget {
 
                     // Week Days Row: س ح ن ث ر خ ج
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: List.generate(7, (i) {
                         final d = weekDays[i];
                         final iso = d.toIso8601String().substring(0, 10);
                         final isDone = habit.isDoneOn(iso);
                         final isToday = iso == todayIso;
 
-                        return InkWell(
-                          onTap: () => data.toggleHabit(habit.id, iso),
-                          borderRadius: BorderRadius.circular(10),
-                          child: Container(
-                            width: 38,
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            decoration: BoxDecoration(
-                              color: isDone
-                                  ? AppColors.habits
-                                  : (isToday ? AppColors.habitsWash : Colors.transparent),
-                              border: Border.all(
-                                color: isDone
-                                    ? AppColors.habitsDeep
-                                    : (isToday ? AppColors.habits : AppColors.hairline),
-                                width: isToday ? 1.5 : 1,
-                              ),
+                        return Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
+                            child: InkWell(
+                              onTap: () => data.toggleHabit(habit.id, iso),
                               borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Column(
-                              children: [
-                                Text(
-                                  AppConstants.dayLetters[d.weekday % 7],
-                                  style: GoogleFonts.tajawal(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.bold,
-                                    color: isDone ? Colors.white : AppColors.inkMuted,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: isDone
+                                      ? AppColors.habits
+                                      : (isToday ? AppColors.habitsWash : Colors.transparent),
+                                  border: Border.all(
+                                    color: isDone
+                                        ? AppColors.habitsDeep
+                                        : (isToday ? AppColors.habits : AppColors.hairline),
+                                    width: isToday ? 1.5 : 1,
                                   ),
+                                  borderRadius: BorderRadius.circular(10),
                                 ),
-                                const SizedBox(height: 4),
-                                Icon(
-                                  isDone ? Icons.check : Icons.circle_outlined,
-                                  size: 14,
-                                  color: isDone ? Colors.white : AppColors.inkFaint,
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      AppConstants.dayLetters[d.weekday % 7],
+                                      style: GoogleFonts.tajawal(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.bold,
+                                        color: isDone ? Colors.white : AppColors.inkMuted,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Icon(
+                                      isDone ? Icons.check : Icons.circle_outlined,
+                                      size: 14,
+                                      color: isDone ? Colors.white : AppColors.inkFaint,
+                                    ),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
                           ),
                         );

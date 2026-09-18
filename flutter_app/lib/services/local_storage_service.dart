@@ -222,22 +222,54 @@ class LocalStorageService {
           'created_at': '${todayIso}T08:00:00.000Z',
         }
       ],
-      'assets': [
+      'profile_facts': [
         {
           'id': 1,
-          'name': 'سبيكة دهب عيار ٢٤',
-          'type': 'gold',
-          'quantity': 20.0,
-          'karat': 24,
-          'currency': 'EGP',
+          'category': 'هوية',
+          'fact_key': 'البلد',
+          'value': 'الجزائر',
+          'created_at': '${todayIso}T08:00:00.000Z',
         },
         {
           'id': 2,
-          'name': 'جنيهات دهب عيار ٢١',
+          'category': 'تفضيلات',
+          'fact_key': 'العملة الأساسية',
+          'value': 'د.ج (دينار جزائري)',
+          'created_at': '${todayIso}T08:00:00.000Z',
+        },
+      ],
+      'chat_sessions': [
+        {
+          'id': 'session_init',
+          'title': 'المحادثة الترحيبية',
+          'created_at': '${todayIso}T08:00:00.000Z',
+          'updated_at': '${todayIso}T08:00:00.000Z',
+          'messages': [
+            {
+              'id': 'msg_0',
+              'text': 'أهلاً بك في دوّنلي! أنا مساعدك الشخصي الذكي، جاهز دائماً لمساعدتك في تنظيم يومك، تتبع عاداتك، وتقديم أفضل النصائح 🌟',
+              'is_user': false,
+              'created_at': '${todayIso}T08:00:00.000Z',
+            }
+          ]
+        }
+      ],
+      'assets': [
+        {
+          'id': 1,
+          'name': 'سبيكة ذهب عيار ٢٤',
+          'type': 'gold',
+          'quantity': 20.0,
+          'karat': 24,
+          'currency': 'DZD',
+        },
+        {
+          'id': 2,
+          'name': 'عملات ذهب عيار ٢١',
           'type': 'gold',
           'quantity': 16.0,
           'karat': 21,
-          'currency': 'EGP',
+          'currency': 'DZD',
         },
         {
           'id': 3,
@@ -251,14 +283,14 @@ class LocalStorageService {
           'name': 'حساب بنكي جاري',
           'type': 'cash',
           'quantity': 45000.0,
-          'currency': 'EGP',
+          'currency': 'DZD',
         },
         {
           'id': 5,
           'name': 'متبقي قسط شراء سيارة',
           'type': 'liability',
           'quantity': 28000.0,
-          'currency': 'EGP',
+          'currency': 'DZD',
         },
       ],
       'checkin': {

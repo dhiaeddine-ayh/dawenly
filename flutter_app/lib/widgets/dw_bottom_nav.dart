@@ -117,7 +117,7 @@ class DwBottomNav extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'أكتر',
+                    'المزيد',
                     style: GoogleFonts.tajawal(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w700,

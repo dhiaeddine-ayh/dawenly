@@ -55,7 +55,7 @@ class MoreSheet extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'أقسام أكتر',
+                        'أقسام أكثر',
                         style: GoogleFonts.lemonada(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -130,7 +130,7 @@ class MoreSheet extends StatelessWidget {
                       children: [
                         _buildItem(
                           icon: '💬',
-                          label: 'اسأل دوّنلي',
+                          label: 'سقسي دوّنلي',
                           onTap: () {
                             Navigator.pop(context);
                             onSelectTab(DwTab.ask);
@@ -154,7 +154,7 @@ class MoreSheet extends StatelessWidget {
                         ),
                         _buildItem(
                           icon: '🧠',
-                          label: 'دوّنلي يعرف عنك',
+                          label: 'دوّنلي واش يعرف عليك',
                           onTap: () {
                             Navigator.pop(context);
                             onSelectTab(DwTab.about);
@@ -162,7 +162,7 @@ class MoreSheet extends StatelessWidget {
                         ),
                         _buildItem(
                           icon: '🐞',
-                          label: 'بلّغ عن مشكلة',
+                          label: 'بلّغ على مشكل',
                           onTap: () {
                             Navigator.pop(context);
                             onReportIssue();

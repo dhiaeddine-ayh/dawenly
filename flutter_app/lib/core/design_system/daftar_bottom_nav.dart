@@ -103,7 +103,7 @@ class DaftarBottomNav extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    'أكتر',
+                    'المزيد',
                     style: GoogleFonts.tajawal(
                       fontSize: 10.5,
                       fontWeight: FontWeight.w700,

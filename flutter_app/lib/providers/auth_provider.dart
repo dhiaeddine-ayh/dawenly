@@ -21,6 +21,13 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void updateUserName(String newName) {
+    if (_user != null) {
+      _user = _user!.copyWith(name: newName);
+      notifyListeners();
+    }
+  }
+
   Future<bool> checkAuth() async {
     _isLoading = true;
     _errorMessage = null;

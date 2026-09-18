@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'constants.dart';
@@ -83,22 +82,5 @@ class ApiClient {
   Future<http.Response> delete(String path) async {
     final uri = _buildUri(path);
     return await http.delete(uri, headers: _headers);
-  }
-
-  // إرسال الصوت الخام إلى /api/voice
-  Future<http.Response> uploadVoice(String filePath) async {
-    final file = File(filePath);
-    final bytes = await file.readAsBytes();
-    final uri = _buildUri('/api/voice');
-
-    final headers = <String, String>{
-      'Content-Type': 'audio/m4a',
-      'Accept': 'application/json',
-    };
-    if (_token != null) {
-      headers['Authorization'] = 'Bearer $_token';
-    }
-
-    return await http.post(uri, headers: headers, body: bytes);
   }
 }

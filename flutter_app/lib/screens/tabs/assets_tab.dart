@@ -17,22 +17,22 @@ class AssetsTab extends StatefulWidget {
 class _AssetsTabState extends State<AssetsTab> {
   String _selectedType = 'gold'; // 'gold', 'cash', 'other', 'liability'
   int _selectedKarat = 21;
-  String _selectedCurrency = 'EGP';
+  String _selectedCurrency = 'DZD';
 
   final TextEditingController _nameCtrl = TextEditingController();
   final TextEditingController _qtyCtrl = TextEditingController();
   final TextEditingController _valCtrl = TextEditingController();
 
   final List<Map<String, String>> _types = [
-    {'key': 'gold', 'label': '🪙 دهب'},
+    {'key': 'gold', 'label': '🪙 ذهب'},
     {'key': 'cash', 'label': '💵 كاش / عملة'},
-    {'key': 'other', 'label': '🏷️ أصل تاني'},
+    {'key': 'other', 'label': '🏷️ أصل آخر'},
     {'key': 'liability', 'label': '📉 التزام (دين)'},
   ];
 
   final List<int> _karats = [24, 22, 21, 18, 14];
 
-  final List<String> _currencies = ['EGP', 'USD', 'EUR', 'SAR', 'AED', 'GBP'];
+  final List<String> _currencies = ['DZD', 'EUR', 'USD', 'CAD', 'GBP', 'SAR', 'AED'];
 
   @override
   void dispose() {
@@ -57,7 +57,7 @@ class _AssetsTabState extends State<AssetsTab> {
         buffer.write(',');
       }
     }
-    return '${buffer.toString().split('').reversed.join()} ج.م';
+    return '${buffer.toString().split('').reversed.join()} د.ج';
   }
 
   Future<void> _submitAsset() async {
@@ -69,7 +69,7 @@ class _AssetsTabState extends State<AssetsTab> {
     if (_selectedType != 'other' && qty <= 0) return;
 
     final defaultName = _selectedType == 'gold'
-        ? 'قطع دهب عيار $_selectedKarat'
+        ? 'قطع ذهب عيار $_selectedKarat'
         : _selectedType == 'cash'
             ? 'كاش بـ $_selectedCurrency'
             : _selectedType == 'liability'
@@ -83,7 +83,7 @@ class _AssetsTabState extends State<AssetsTab> {
           karat: _selectedType == 'gold' ? _selectedKarat : null,
           currency: (_selectedType == 'cash' || _selectedType == 'liability')
               ? _selectedCurrency
-              : 'EGP',
+              : 'DZD',
           manualValue: _selectedType == 'other' ? val : null,
         );
 
@@ -115,44 +115,47 @@ class _AssetsTabState extends State<AssetsTab> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: AppColors.financesWash,
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: AppColors.ink, width: 1.5),
-                    ),
-                    child: Text(
-                      'عالم المال · صافي ثروتك 💰',
-                      style: GoogleFonts.tajawal(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.financesDeep,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppColors.financesWash,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: AppColors.ink, width: 1.5),
+                      ),
+                      child: Text(
+                        'عالم المال · صافي ثروتك 💰',
+                        style: GoogleFonts.tajawal(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.financesDeep,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'الأصول',
-                    style: GoogleFonts.lemonada(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.ink,
+                    const SizedBox(height: 6),
+                    Text(
+                      'الأصول',
+                      style: GoogleFonts.lemonada(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.ink,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'تتبع مدخراتك من الذهب، الكاش، والاستثمارات ✨',
-                    style: GoogleFonts.tajawal(
-                      fontSize: 13,
-                      color: AppColors.inkMuted,
+                    const SizedBox(height: 2),
+                    Text(
+                      'تتبع مدخراتك من الذهب، الكاش، والاستثمارات ✨',
+                      style: GoogleFonts.tajawal(
+                        fontSize: 13,
+                        color: AppColors.inkMuted,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               InkWell(
                 onTap: () => data.refreshMarketRates(),
                 borderRadius: BorderRadius.circular(999),
@@ -231,7 +234,7 @@ class _AssetsTabState extends State<AssetsTab> {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'صافي الثروة السائلة (دهب + كاش): ${_formatCurrency(liquid)}',
+                  'صافي الثروة السائلة (ذهب + كاش): ${_formatCurrency(liquid)}',
                   style: GoogleFonts.tajawal(
                     fontSize: 12,
                     color: AppColors.inkMuted,
@@ -246,7 +249,7 @@ class _AssetsTabState extends State<AssetsTab> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    _buildBreakdownChip('🪙 دهب', _formatCurrency(goldSum), AppColors.habitsWash),
+                    _buildBreakdownChip('🪙 ذهب', _formatCurrency(goldSum), AppColors.habitsWash),
                     _buildBreakdownChip('💵 كاش', _formatCurrency(cashSum), AppColors.brandWash),
                     if (otherSum > 0)
                       _buildBreakdownChip('🏷️ أصول', _formatCurrency(otherSum), AppColors.paper),
@@ -273,7 +276,7 @@ class _AssetsTabState extends State<AssetsTab> {
                       style: GoogleFonts.tajawal(fontSize: 11, color: AppColors.inkMuted),
                     ),
                     Text(
-                      '${_formatNum(data.goldG24Price)} ج.م',
+                      '${_formatNum(data.goldG24Price)} د.ج',
                       style: GoogleFonts.tajawal(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.ink),
                     ),
                   ],
@@ -286,7 +289,7 @@ class _AssetsTabState extends State<AssetsTab> {
                       style: GoogleFonts.tajawal(fontSize: 11, color: AppColors.inkMuted),
                     ),
                     Text(
-                      '${_formatNum(data.usdRate)} ج.م',
+                      '${_formatNum(data.usdRate)} د.ج',
                       style: GoogleFonts.tajawal(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.ink),
                     ),
                   ],
@@ -304,7 +307,7 @@ class _AssetsTabState extends State<AssetsTab> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'ضيف أصل جديد 🪙',
+                  'زيد أصل جديد 🪙',
                   style: GoogleFonts.lemonada(
                     fontSize: 14.5,
                     fontWeight: FontWeight.bold,
@@ -461,7 +464,7 @@ class _AssetsTabState extends State<AssetsTab> {
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     style: GoogleFonts.tajawal(fontSize: 13.5, color: AppColors.ink),
                     decoration: InputDecoration(
-                      labelText: 'القيمة التقديرية بالجنيه',
+                      labelText: 'القيمة التقديرية بالدينار (د.ج)',
                       labelStyle: GoogleFonts.tajawal(fontSize: 12, color: AppColors.inkMuted),
                       fillColor: AppColors.paper,
                       filled: true,
@@ -513,7 +516,7 @@ class _AssetsTabState extends State<AssetsTab> {
                   const Text('🪙', style: TextStyle(fontSize: 36)),
                   const SizedBox(height: 8),
                   Text(
-                    'مفيش أصول مسجلة بعد — ضيف دهب أو كاش من فوق!',
+                    'ماكانش أصول مسجلة لحد الآن — زيد ذهب ولا كاش من الفوق!',
                     textAlign: TextAlign.center,
                     style: GoogleFonts.tajawal(
                       fontSize: 13,

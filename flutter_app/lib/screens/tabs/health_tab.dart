@@ -48,54 +48,57 @@ class _HealthTabState extends State<HealthTab> {
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             border: Border(top: BorderSide(color: AppColors.ink, width: 2)),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'تسجيل صحي / دوائي 🩺',
-                style: GoogleFonts.lemonada(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.ink,
+          child: SingleChildScrollView(
+            physics: const ClampingScrollPhysics(),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'تسجيل صحي / دوائي 🩺',
+                  style: GoogleFonts.lemonada(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.ink,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              DropdownButtonFormField<String>(
-                value: selectedCat,
-                decoration: const InputDecoration(
-                  labelText: 'نوع السجل',
+                const SizedBox(height: 16),
+                DropdownButtonFormField<String>(
+                  value: selectedCat,
+                  decoration: const InputDecoration(
+                    labelText: 'نوع السجل',
+                  ),
+                  items: AppConstants.healthIcons.entries.map((e) {
+                    return DropdownMenuItem(
+                      value: e.key,
+                      child: Text('${e.value} ${e.key}'),
+                    );
+                  }).toList(),
+                  onChanged: (val) {
+                    if (val != null) setModalState(() => selectedCat = val);
+                  },
                 ),
-                items: AppConstants.healthIcons.entries.map((e) {
-                  return DropdownMenuItem(
-                    value: e.key,
-                    child: Text('${e.value} ${e.key}'),
-                  );
-                }).toList(),
-                onChanged: (val) {
-                  if (val != null) setModalState(() => selectedCat = val);
-                },
-              ),
-              const SizedBox(height: 14),
-              TextField(
-                controller: contentCtrl,
-                maxLines: 2,
-                decoration: const InputDecoration(
-                  labelText: 'التفاصيل',
-                  hintText: 'مثال: جري نصف ساعة / بندول للصداع',
+                const SizedBox(height: 14),
+                TextField(
+                  controller: contentCtrl,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    labelText: 'التفاصيل',
+                    hintText: 'مثال: جري نص ساعة / دوليبران للسطر',
+                  ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              SketchButton.primary(
-                text: 'حفظ السجل',
-                onPressed: () async {
-                  final text = contentCtrl.text.trim();
-                  if (text.isEmpty) return;
-                  final success = await context.read<DataProvider>().addHealth(selectedCat, text);
-                  if (ctx.mounted && success) Navigator.pop(ctx);
-                },
-              ),
-            ],
+                const SizedBox(height: 20),
+                SketchButton.primary(
+                  text: '✓ حفظ السجل',
+                  onPressed: () async {
+                    final text = contentCtrl.text.trim();
+                    if (text.isEmpty) return;
+                    final success = await context.read<DataProvider>().addHealth(selectedCat, text);
+                    if (ctx.mounted && success) Navigator.pop(ctx);
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -119,38 +122,41 @@ class _HealthTabState extends State<HealthTab> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: AppColors.healthWash,
-                      borderRadius: BorderRadius.circular(AppRadii.pill),
-                      border: Border.all(color: AppColors.healthTint),
-                    ),
-                    child: Text(
-                      'عالم الصحة',
-                      style: GoogleFonts.tajawal(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.healthDeep,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppColors.healthWash,
+                        borderRadius: BorderRadius.circular(AppRadii.pill),
+                        border: Border.all(color: AppColors.healthTint),
+                      ),
+                      child: Text(
+                        'عالم الصحة',
+                        style: GoogleFonts.tajawal(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.healthDeep,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'جسمك يحدّثك',
-                    style: GoogleFonts.lemonada(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.ink,
+                    const SizedBox(height: 6),
+                    Text(
+                      'بدنك واش راه يقولك',
+                      style: GoogleFonts.lemonada(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.ink,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               SketchButton.secondary(
-                text: 'إضافة سجل +',
+                text: 'سجل جديد +',
                 isSmall: true,
                 onPressed: () => _showAddHealthModal(context),
               ),
@@ -159,7 +165,7 @@ class _HealthTabState extends State<HealthTab> {
 
           const SizedBox(height: 20),
 
-          // 2. كارت المزاج (مزاجك آخر أسبوع)
+          // 2. كارت المزاج (مزاجك اليوم)
           SketchCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -194,7 +200,7 @@ class _HealthTabState extends State<HealthTab> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'سجّل حالتك النفسية لتتبع أثر يومك.',
+                  'سجّل كيفاش راك تحس باه تتبع نهارك.',
                   style: GoogleFonts.tajawal(
                     fontSize: 12.5,
                     color: AppColors.inkMuted,
@@ -202,47 +208,51 @@ class _HealthTabState extends State<HealthTab> {
                 ),
                 const SizedBox(height: 14),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: moods.map((m) {
                     final isSelected = _selectedMood == m['label'];
-                    return InkWell(
-                      onTap: () async {
-                        setState(() => _selectedMood = m['label']);
-                        await data.addHealth('نفسية', 'الحالة النفسية: ${m['label']} ${m['emoji']}');
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('تم تسجيل حالتك: ${m['label']} ${m['emoji']}'),
-                              backgroundColor: AppColors.brand,
-                              duration: const Duration(seconds: 1),
-                            ),
-                          );
-                        }
-                      },
-                      borderRadius: BorderRadius.circular(14),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: isSelected ? AppColors.healthWash : Colors.transparent,
+                    return Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        child: InkWell(
+                          onTap: () async {
+                            setState(() => _selectedMood = m['label']);
+                            await data.addHealth('نفسية', 'الحالة النفسية: ${m['label']} ${m['emoji']}');
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('تم تسجيل حالتك: ${m['label']} ${m['emoji']}'),
+                                  backgroundColor: AppColors.brand,
+                                  duration: const Duration(seconds: 1),
+                                ),
+                              );
+                            }
+                          },
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: isSelected ? AppColors.health : Colors.transparent,
-                            width: 1.5,
-                          ),
-                        ),
-                        child: Column(
-                          children: [
-                            Text(m['emoji']!, style: const TextStyle(fontSize: 26)),
-                            const SizedBox(height: 4),
-                            Text(
-                              m['label']!,
-                              style: GoogleFonts.tajawal(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: isSelected ? AppColors.healthDeep : AppColors.inkMuted,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            decoration: BoxDecoration(
+                              color: isSelected ? AppColors.healthWash : Colors.transparent,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: isSelected ? AppColors.health : Colors.transparent,
+                                width: 1.5,
                               ),
                             ),
-                          ],
+                            child: Column(
+                              children: [
+                                Text(m['emoji']!, style: const TextStyle(fontSize: 26)),
+                                const SizedBox(height: 4),
+                                Text(
+                                  m['label']!,
+                                  style: GoogleFonts.tajawal(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: isSelected ? AppColors.healthDeep : AppColors.inkMuted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     );
@@ -290,7 +300,7 @@ class _HealthTabState extends State<HealthTab> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'المس أي جزء في الجسم لرؤية الأعراض المسجلة فيه.',
+                  'المس أي بلاصة فالجسم باه تشوف الأعراض المسجلة فيها.',
                   style: GoogleFonts.tajawal(
                     fontSize: 12,
                     color: AppColors.inkFaint,
@@ -320,7 +330,7 @@ class _HealthTabState extends State<HealthTab> {
                   const Text('🩺', style: TextStyle(fontSize: 36)),
                   const SizedBox(height: 8),
                   Text(
-                    'مفيش سجلات صحية بعد',
+                    'ماكانش تسجيلات صحية لحد الآن',
                     style: GoogleFonts.tajawal(
                       fontWeight: FontWeight.bold,
                       fontSize: 15,
@@ -329,7 +339,7 @@ class _HealthTabState extends State<HealthTab> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'تقدر تسجّل تمارينك، أكلك، أدويتك، أو أعراضك بالتفصيل.',
+                    'تقدر تسجّل سبورك، ماكلتك، دواك، ولا واش راك تحس بالتفصيل.',
                     style: GoogleFonts.tajawal(
                       fontSize: 12,
                       color: AppColors.inkFaint,

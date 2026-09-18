@@ -6,7 +6,9 @@ import 'package:provider/provider.dart';
 import '../core/api_client.dart';
 import '../core/constants.dart';
 import '../core/design_system/sketch_button.dart';
+import '../models/chat_message.dart';
 import '../providers/chat_provider.dart';
+import '../providers/data_provider.dart';
 import '../services/direct_ai_service.dart';
 import '../widgets/voice_modal.dart';
 
@@ -134,6 +136,189 @@ class _ChatScreenState extends State<ChatScreen> {
     });
   }
 
+  void _showSessionsSheet(BuildContext context, ChatProvider chat) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Container(
+          height: MediaQuery.of(context).size.height * 0.72,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+          decoration: const BoxDecoration(
+            color: AppColors.paper,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            border: Border(top: BorderSide(color: AppColors.ink, width: 2.5)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      const Text('🗂️', style: TextStyle(fontSize: 20)),
+                      const SizedBox(width: 8),
+                      Text(
+                        'أرشيف المحادثات',
+                        style: GoogleFonts.lemonada(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.ink,
+                        ),
+                      ),
+                    ],
+                  ),
+                  InkWell(
+                    onTap: () {
+                      chat.createNewSession();
+                      Navigator.pop(ctx);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('فتحت محادثة جديدة ✨', style: GoogleFonts.tajawal()),
+                          backgroundColor: AppColors.brandDeep,
+                          duration: const Duration(seconds: 2),
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    },
+                    borderRadius: BorderRadius.circular(10),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: AppColors.brandWash,
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: AppColors.brand, width: 1.5),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.add, size: 16, color: AppColors.brandDeep),
+                          const SizedBox(width: 4),
+                          Text(
+                            'محادثة جديدة',
+                            style: GoogleFonts.tajawal(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.brandDeep,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Expanded(
+                child: chat.sessions.isEmpty
+                    ? Center(
+                        child: Text(
+                          'ما كاين حتى محادثة سابقة',
+                          style: GoogleFonts.tajawal(color: AppColors.inkMuted),
+                        ),
+                      )
+                    : ListView.separated(
+                        itemCount: chat.sessions.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 8),
+                        itemBuilder: (context, idx) {
+                          final session = chat.sessions[idx];
+                          final isCurrent = session.id == chat.currentSessionId;
+                          final dateStr = session.updatedAt.toString().substring(0, 16).replaceAll('T', ' ');
+
+                          return InkWell(
+                            onTap: () {
+                              chat.selectSession(session.id);
+                              Navigator.pop(ctx);
+                            },
+                            borderRadius: BorderRadius.circular(14),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                              decoration: BoxDecoration(
+                                color: isCurrent ? AppColors.brandWash : AppColors.surfaceCard,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: isCurrent ? AppColors.brand : AppColors.inkFaint,
+                                  width: isCurrent ? 2 : 1.2,
+                                ),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x0D34302A),
+                                    offset: Offset(1, 1),
+                                    blurRadius: 0,
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                children: [
+                                  Text(
+                                    isCurrent ? '💬' : '🗨️',
+                                    style: const TextStyle(fontSize: 18),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          session.title,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: GoogleFonts.tajawal(
+                                            fontSize: 13.5,
+                                            fontWeight: isCurrent ? FontWeight.bold : FontWeight.w600,
+                                            color: AppColors.ink,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 3),
+                                        Row(
+                                          children: [
+                                            Text(
+                                              dateStr,
+                                              style: GoogleFonts.tajawal(
+                                                fontSize: 11,
+                                                color: AppColors.inkMuted,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Text(
+                                              '(${session.messages.length} رسائل)',
+                                              style: GoogleFonts.tajawal(
+                                                fontSize: 11,
+                                                color: AppColors.inkFaint,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  if (chat.sessions.length > 1)
+                                    IconButton(
+                                      icon: const Icon(Icons.delete_outline, size: 18, color: Colors.red),
+                                      onPressed: () {
+                                        chat.deleteSession(session.id);
+                                        if (isCurrent && Navigator.canPop(ctx)) {
+                                          Navigator.pop(ctx);
+                                        }
+                                      },
+                                    ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   void _sendMessage([String? presetText]) {
     final text = presetText ?? _textController.text.trim();
     if (text.isEmpty) return;
@@ -142,7 +327,11 @@ class _ChatScreenState extends State<ChatScreen> {
         ? text
         : '[نطاق: ${_scopes.firstWhere((s) => s['key'] == _selectedScope)['label']}] $text';
 
-    context.read<ChatProvider>().sendMessage(fullPrompt);
+    context.read<ChatProvider>().sendMessage(
+      fullPrompt,
+      dataProvider: context.read<DataProvider>(),
+      scope: _selectedScope,
+    );
     if (presetText == null) _textController.clear();
     _scrollToBottom();
   }
@@ -186,7 +375,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       ),
                       child: const Text('🧠', style: TextStyle(fontSize: 20)),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -195,13 +384,13 @@ class _ChatScreenState extends State<ChatScreen> {
                           Text(
                             'اسأل دوّنلي',
                             style: GoogleFonts.lemonada(
-                              fontSize: 15,
+                              fontSize: 14,
                               fontWeight: FontWeight.bold,
                               color: AppColors.ink,
                             ),
                           ),
                           Text(
-                            'المساعد الذكي المبني على دفترك ويومياتك',
+                            chat.currentSession.title,
                             style: GoogleFonts.tajawal(
                               fontSize: 11,
                               color: AppColors.inkMuted,
@@ -210,6 +399,60 @@ class _ChatScreenState extends State<ChatScreen> {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ],
+                      ),
+                    ),
+                    // زر محادثة جديدة
+                    InkWell(
+                      onTap: () {
+                        chat.createNewSession();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('بدأت محادثة جديدة ✨', style: GoogleFonts.tajawal()),
+                            backgroundColor: AppColors.brandDeep,
+                            duration: const Duration(seconds: 2),
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      },
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                        margin: const EdgeInsets.only(left: 4),
+                        decoration: BoxDecoration(
+                          color: AppColors.brandWash,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AppColors.ink, width: 1.4),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.add, size: 15, color: AppColors.brandDeep),
+                            const SizedBox(width: 2),
+                            Text(
+                              'جديدة',
+                              style: GoogleFonts.tajawal(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.brandDeep,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    // زر سجل المحادثات
+                    InkWell(
+                      onTap: () => _showSessionsSheet(context, chat),
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
+                        margin: const EdgeInsets.only(left: 4),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceCard,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AppColors.ink, width: 1.4),
+                        ),
+                        child: const Text('🗂️', style: TextStyle(fontSize: 14)),
                       ),
                     ),
                     // زر المكالمة الصوتية المباشرة
@@ -221,26 +464,18 @@ class _ChatScreenState extends State<ChatScreen> {
                       },
                       borderRadius: BorderRadius.circular(999),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                         decoration: BoxDecoration(
-                          color: _isLiveCallActive ? Colors.red.shade100 : AppColors.brandWash,
+                          color: _isLiveCallActive ? Colors.red.shade100 : AppColors.surfaceCard,
                           borderRadius: BorderRadius.circular(999),
                           border: Border.all(
                             color: _isLiveCallActive ? Colors.red : AppColors.ink,
-                            width: 1.5,
+                            width: 1.4,
                           ),
                         ),
-                        child: Row(
-                          children: [
-                            Text(
-                              _isLiveCallActive ? '📵 إنهاء' : '📞 مكالمة',
-                              style: GoogleFonts.tajawal(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.bold,
-                                color: _isLiveCallActive ? Colors.red.shade900 : AppColors.brandDeep,
-                              ),
-                            ),
-                          ],
+                        child: Text(
+                          _isLiveCallActive ? '📵' : '📞',
+                          style: const TextStyle(fontSize: 13),
                         ),
                       ),
                     ),
@@ -329,7 +564,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         ),
                       ),
                       Text(
-                        'دوّنلي يفكّر ويبحث في دفترك… 💭',
+                        'دوّنلي راه يخمم ويبحث فدفترك… 💭',
                         style: GoogleFonts.tajawal(
                           fontSize: 12,
                           color: AppColors.inkMuted,
@@ -393,7 +628,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'اتكلم بطبيعتك، ودوّنلي يسمعك ويرد فوراً من واقع يومياتك 🌿',
+              'اهدر بطبيعتك، ودوّنلي يسمعك ويرد عليك فوراً من واش دوّنت 🌿',
               textAlign: TextAlign.center,
               style: GoogleFonts.tajawal(
                 fontSize: 13,
@@ -435,7 +670,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             const SizedBox(height: 14),
             Text(
-              'اسأل أو اتأمّل يومياتك مع دوّنلي',
+              'سقسي ولا تراجع يومياتك مع دوّنلي',
               style: GoogleFonts.lemonada(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
@@ -444,7 +679,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'بيرد من تدويناتك بس وبيفتكر سياق الكلام كاملاً',
+              'يجاوبك من واش دوّنت برك ويشفي على سياق الهدرة كامل',
               style: GoogleFonts.tajawal(
                 fontSize: 12.5,
                 color: AppColors.inkMuted,
@@ -456,10 +691,10 @@ class _ChatScreenState extends State<ChatScreen> {
               runSpacing: 8,
               alignment: WrapAlignment.center,
               children: [
-                _buildPresetChip('صرفت كام الأسبوع ده؟ 💰'),
-                _buildPresetChip('إيه أهم مهامي المعلقة؟ 📌'),
-                _buildPresetChip('لخّص لي صحتي ومزاجي مؤخراً 🩺'),
-                _buildPresetChip('إيه عاداتي اللي التزمت بيها؟ ✨'),
+                _buildPresetChip('شحال صرفت هاد السمانة؟ 💰'),
+                _buildPresetChip('واش هي أهم المهام اللي بقاتلي؟ 📌'),
+                _buildPresetChip('لخّصلي صحتي ومزاجي هاد الأيام 🩺'),
+                _buildPresetChip('واش هي العادات اللي التزمت بيها؟ ✨'),
               ],
             ),
           ],
@@ -598,7 +833,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   height: 1.5,
                 ),
               )
-            else
+            else ...[
               MarkdownBody(
                 data: msg.text,
                 styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
@@ -606,6 +841,32 @@ class _ChatScreenState extends State<ChatScreen> {
                   strong: GoogleFonts.tajawal(fontWeight: FontWeight.bold, color: AppColors.ink),
                 ),
               ),
+              if (msg is ChatMessageModel && msg.receipts != null && msg.receipts!.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: msg.receipts!.map((rcpt) {
+                    return Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppColors.brandWash,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: AppColors.brand, width: 1.2),
+                      ),
+                      child: Text(
+                        rcpt,
+                        style: GoogleFonts.tajawal(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.brandDeep,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ],
+            ],
           ],
         ),
       ),
@@ -626,7 +887,16 @@ class _ChatScreenState extends State<ChatScreen> {
             // Voice modal mic button
             IconButton(
               icon: const Text('🎙️', style: TextStyle(fontSize: 20)),
-              onPressed: () => VoiceModal.show(context),
+              onPressed: () async {
+                final result = await VoiceModal.show(context, transcribeOnly: true);
+                final text = result?['transcript']?.toString() ?? result?['clean_text']?.toString();
+                if (text != null && text.trim().isNotEmpty && mounted) {
+                  setState(() {
+                    final cur = _textController.text.trim();
+                    _textController.text = cur.isEmpty ? text.trim() : '$cur ${text.trim()}';
+                  });
+                }
+              },
               tooltip: 'تسجيل صوتي',
             ),
             Expanded(
@@ -641,7 +911,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   controller: _textController,
                   style: GoogleFonts.tajawal(fontSize: 13.5, color: AppColors.ink),
                   decoration: InputDecoration(
-                    hintText: 'اسأل دوّنلي… أو اطلب تلخيصاً…',
+                    hintText: 'سقسي دوّنلي على أي عفسة…',
                     hintStyle: GoogleFonts.tajawal(fontSize: 12.5, color: AppColors.inkMuted),
                     border: InputBorder.none,
                     isDense: true,

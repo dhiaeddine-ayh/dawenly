@@ -153,7 +153,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     // النص الترحيبي
                     Text(
-                      'أهلاً بيك تاني — سجّل دخولك تكمّل دفترك',
+                      'مرحبا بيك من جديد — سجّل دخولك باه تكمّل دفترك',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.tajawal(
                         fontSize: 13.5,

@@ -84,44 +84,47 @@ class _DafterTabState extends State<DafterTab> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: AppColors.brandWash,
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: AppColors.ink, width: 1.5),
-                    ),
-                    child: Text(
-                      'مساحتك الخاصة · دفترك 📓',
-                      style: GoogleFonts.tajawal(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.brandDeep,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: AppColors.brandWash,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(color: AppColors.ink, width: 1.5),
+                      ),
+                      child: Text(
+                        'مساحتك الخاصة · دفترك 📓',
+                        style: GoogleFonts.tajawal(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.brandDeep,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'دفترك',
-                    style: GoogleFonts.lemonada(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.ink,
+                    const SizedBox(height: 6),
+                    Text(
+                      'دفترك',
+                      style: GoogleFonts.lemonada(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.ink,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'سجل أفكارك، يومياتك، وتحدياتك في مكان واحد ✨',
-                    style: GoogleFonts.tajawal(
-                      fontSize: 13,
-                      color: AppColors.inkMuted,
+                    const SizedBox(height: 2),
+                    Text(
+                      'سجّل أفكارك، يومياتك، ومشاكلك في بلاصة وحدة ✨',
+                      style: GoogleFonts.tajawal(
+                        fontSize: 13,
+                        color: AppColors.inkMuted,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
@@ -174,6 +177,8 @@ class _DafterTabState extends State<DafterTab> {
                       ),
                       child: Text(
                         sub['label']!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.tajawal(
                           fontSize: 11.5,
                           fontWeight: FontWeight.bold,
@@ -219,7 +224,7 @@ class _DafterTabState extends State<DafterTab> {
                   const Text('✏️', style: TextStyle(fontSize: 18)),
                   const SizedBox(width: 8),
                   Text(
-                    'احكِ لدوّنلي عن يومك…',
+                    'احكي لدوّنلي على نهارك…',
                     style: GoogleFonts.lemonada(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -234,7 +239,7 @@ class _DafterTabState extends State<DafterTab> {
                 maxLines: 3,
                 style: GoogleFonts.tajawal(fontSize: 14, color: AppColors.ink, height: 1.5),
                 decoration: InputDecoration(
-                  hintText: 'كيف سار يومك اليوم؟ ما الذي أسعدك أو أنجزته؟…',
+                  hintText: 'كيفاش جاز نهارك اليوم؟ واش فرحك ولا واش درت؟…',
                   hintStyle: GoogleFonts.tajawal(fontSize: 13, color: AppColors.inkMuted),
                   fillColor: AppColors.paper,
                   filled: true,
@@ -249,15 +254,26 @@ class _DafterTabState extends State<DafterTab> {
                 ),
               ),
               const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   SketchButton.secondary(
                     text: '🎙️ سجّل صوت',
-                    onPressed: () => VoiceModal.show(context),
+                    onPressed: () async {
+                      final result = await VoiceModal.show(context, transcribeOnly: true);
+                      final text = result?['transcript']?.toString() ?? result?['clean_text']?.toString();
+                      if (text != null && text.trim().isNotEmpty && mounted) {
+                        setState(() {
+                          final cur = _composerCtrl.text.trim();
+                          _composerCtrl.text = cur.isEmpty ? text.trim() : '$cur ${text.trim()}';
+                        });
+                      }
+                    },
                   ),
                   SketchButton.primary(
-                    text: '💾 حفظ في اليوميات',
+                    text: '💾 حفظ فاليوميات',
                     onPressed: _submitJournalEntry,
                   ),
                 ],
@@ -268,7 +284,7 @@ class _DafterTabState extends State<DafterTab> {
         const SizedBox(height: 16),
 
         // قائمة التدوينات
-        _buildEntriesList(entries, data, 'دفترك ينتظر أول تدوينة لليوم 📖'),
+        _buildEntriesList(entries, data, 'دفترك يستنى أول تدوينة لليوم 📖'),
       ],
     );
   }
@@ -289,7 +305,7 @@ class _DafterTabState extends State<DafterTab> {
                   const Text('💭', style: TextStyle(fontSize: 18)),
                   const SizedBox(width: 8),
                   Text(
-                    'عصف ذهني وكلام حُرّ',
+                    'تخمام وكلام حُرّ',
                     style: GoogleFonts.lemonada(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
@@ -300,7 +316,7 @@ class _DafterTabState extends State<DafterTab> {
               ),
               const SizedBox(height: 4),
               Text(
-                'افتح المايك واتكلّم لحد ٢٠ دقيقة أو اكتب — بنحفظه خام زي ما هو بدون ترتيب 💭',
+                'افتح المايك واهدر حتى لـ 20 دقيقة ولا اكتب — نحفظوه كيما راه بدون ترتيب 💭',
                 style: GoogleFonts.tajawal(fontSize: 12, color: AppColors.inkMuted),
               ),
               const SizedBox(height: 12),
@@ -309,7 +325,7 @@ class _DafterTabState extends State<DafterTab> {
                 maxLines: 3,
                 style: GoogleFonts.tajawal(fontSize: 14, color: AppColors.ink),
                 decoration: InputDecoration(
-                  hintText: 'اتكلّم بحرية… فكرة، خاطرة، موقف في بالك…',
+                  hintText: 'اهدر براحتك… فكرة، خاطرة، عفسة فبالك…',
                   hintStyle: GoogleFonts.tajawal(fontSize: 13, color: AppColors.inkMuted),
                   fillColor: AppColors.paper,
                   filled: true,
@@ -320,12 +336,23 @@ class _DafterTabState extends State<DafterTab> {
                 ),
               ),
               const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   SketchButton.secondary(
                     text: '🎙️ سجّل خاطرة',
-                    onPressed: () => VoiceModal.show(context),
+                    onPressed: () async {
+                      final result = await VoiceModal.show(context, transcribeOnly: true);
+                      final text = result?['transcript']?.toString() ?? result?['clean_text']?.toString();
+                      if (text != null && text.trim().isNotEmpty && mounted) {
+                        setState(() {
+                          final cur = _composerCtrl.text.trim();
+                          _composerCtrl.text = cur.isEmpty ? text.trim() : '$cur ${text.trim()}';
+                        });
+                      }
+                    },
                   ),
                   SketchButton.primary(
                     text: '💾 حفظ الخاطرة',
@@ -337,7 +364,7 @@ class _DafterTabState extends State<DafterTab> {
           ),
         ),
         const SizedBox(height: 16),
-        _buildEntriesList(entries, data, 'مفيش خواطر مسجلة — فرّغ رأسك وسجل أول خاطرة 💭'),
+        _buildEntriesList(entries, data, 'ماكانش خواطر مسجلة — فرّغ راسك وسجّل أول خاطرة 💭'),
       ],
     );
   }
@@ -369,7 +396,7 @@ class _DafterTabState extends State<DafterTab> {
                       controller: _ideaCtrl,
                       style: GoogleFonts.tajawal(fontSize: 14, color: AppColors.ink),
                       decoration: InputDecoration(
-                        hintText: 'فكرة، مشروع، أو حاجة ناوي تعملها…',
+                        hintText: 'فكرة، مشروع، ولا عفسة معوّل ديرها…',
                         hintStyle: GoogleFonts.tajawal(fontSize: 13, color: AppColors.inkMuted),
                         fillColor: AppColors.paper,
                         filled: true,
@@ -384,21 +411,21 @@ class _DafterTabState extends State<DafterTab> {
                   ),
                   const SizedBox(width: 10),
                   SketchButton.primary(
-                    text: '＋ إضافة',
+                    text: '＋ زيدها',
                     onPressed: _submitIdea,
                   ),
                 ],
               ),
               const SizedBox(height: 8),
               Text(
-                'أو قل لدوّنلي «عندي فكرة…» وسيضعها هنا مباشرة، وتقدر تحوّلها لمهمة في أي وقت ✓',
+                'ولا قول لدوّنلي «عندي فكرة…» ويحطها هنا ديراكت، وتقدر ترجعها مهمة في أي وقت ✓',
                 style: GoogleFonts.tajawal(fontSize: 11.5, color: AppColors.inkMuted),
               ),
             ],
           ),
         ),
         const SizedBox(height: 16),
-        _buildEntriesList(entries, data, 'مفيش أفكار مسجلة بعد — دوّن أفكارك قبل أن تطير 💡'),
+        _buildEntriesList(entries, data, 'ماكانش أفكار مسجلة لحد الآن — دوّن أفكارك قبل ما تنساها 💡'),
       ],
     );
   }
@@ -415,7 +442,7 @@ class _DafterTabState extends State<DafterTab> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'مشكلة أو همّ جديد 🧩',
+                'مشكلة ولا عفسة مقلقتك 🧩',
                 style: GoogleFonts.lemonada(
                   fontSize: 14.5,
                   fontWeight: FontWeight.bold,
@@ -424,7 +451,7 @@ class _DafterTabState extends State<DafterTab> {
               ),
               const SizedBox(height: 4),
               Text(
-                'احكِ لدوّنلي اللي مضايقك وهو يتابعه معاك حتى يتحل بالكامل.',
+                'احكي لدوّنلي واش راه مقلقك وهو يتبعها معاك حتى تنحل كامل.',
                 style: GoogleFonts.tajawal(fontSize: 12, color: AppColors.inkMuted),
               ),
               const SizedBox(height: 10),
@@ -435,7 +462,7 @@ class _DafterTabState extends State<DafterTab> {
                       controller: _problemCtrl,
                       style: GoogleFonts.tajawal(fontSize: 14, color: AppColors.ink),
                       decoration: InputDecoration(
-                        hintText: 'إيه اللي شاغل بالك أو مضايقك؟…',
+                        hintText: 'واش راه شاغل بالك ولا مقلقك؟…',
                         hintStyle: GoogleFonts.tajawal(fontSize: 13, color: AppColors.inkMuted),
                         fillColor: AppColors.paper,
                         filled: true,
@@ -450,7 +477,7 @@ class _DafterTabState extends State<DafterTab> {
                   ),
                   const SizedBox(width: 10),
                   SketchButton.primary(
-                    text: '＋ إضافة',
+                    text: '＋ زيدها',
                     onPressed: _submitProblem,
                   ),
                 ],
@@ -459,7 +486,7 @@ class _DafterTabState extends State<DafterTab> {
           ),
         ),
         const SizedBox(height: 16),
-        _buildEntriesList(entries, data, 'لا توجد هموم مسجلة، أسعد الله أيامك بكل خير 🌿'),
+        _buildEntriesList(entries, data, 'ما كاين حتى مشاكل مسجلة، ربي يدوّم الهناء وراحة البال 🌿'),
       ],
     );
   }

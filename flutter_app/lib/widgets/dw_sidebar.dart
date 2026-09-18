@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../core/constants.dart';
 import '../providers/auth_provider.dart';
+import '../providers/data_provider.dart';
 import 'dw_bottom_nav.dart';
 import 'dw_icons.dart';
 
@@ -30,14 +31,17 @@ class DwSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
+    final data = context.watch<DataProvider>();
     final user = auth.user;
-    final userName = user?.name.isNotEmpty == true ? user!.name : 'مستخدم دوّنلي';
-    final avatarLetter = userName.isNotEmpty ? userName[0] : 'د';
+    final effectiveName = (data.userName.isNotEmpty && data.userName != 'مستخدم')
+        ? data.userName
+        : ((user?.name.isNotEmpty == true && user?.name != 'مستخدم دوّنلي') ? user?.name ?? '' : 'مستخدم دوّنلي');
+    final avatarLetter = effectiveName.isNotEmpty ? effectiveName[0] : 'د';
 
     return Drawer(
       backgroundColor: AppColors.surfaceCard,
       surfaceTintColor: Colors.transparent,
-      width: 270,
+      width: 285,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.zero,
       ),
@@ -75,7 +79,7 @@ class DwSidebar extends StatelessWidget {
                     ),
 
                     const SizedBox(height: 10),
-                    _buildNavGroup('يومياتك (هتدخلها دايمًا)'),
+                    _buildNavGroup('يومياتك (تدخلها ديما)'),
                     _buildNavButton(
                       tab: DwTab.health,
                       title: 'الصحة',
@@ -118,7 +122,7 @@ class DwSidebar extends StatelessWidget {
                     ),
 
                     const SizedBox(height: 10),
-                    _buildNavGroup('دفترك (من وقت للتاني)'),
+                    _buildNavGroup('دفترك (ساعة على ساعة)'),
                     _buildNavButton(
                       tab: DwTab.dafter,
                       title: 'دفترك',
@@ -141,7 +145,7 @@ class DwSidebar extends StatelessWidget {
                     _buildNavGroup('أدوات'),
                     _buildNavButton(
                       tab: DwTab.ask,
-                      title: 'اسأل دوّنلي',
+                      title: 'سقسي دوّنلي',
                       svgIcon: DwIcons.ask,
                       activeColor: AppColors.brandDeep,
                       washColor: AppColors.brandWash,
@@ -165,7 +169,7 @@ class DwSidebar extends StatelessWidget {
                     ),
                     _buildNavButton(
                       tab: DwTab.about,
-                      title: 'دوّنلي يعرف عنك',
+                      title: 'دوّنلي واش يعرف عليك',
                       svgIcon: DwIcons.about,
                       activeColor: AppColors.brandDeep,
                       washColor: AppColors.brandWash,
@@ -180,7 +184,7 @@ class DwSidebar extends StatelessWidget {
                       indicatorColor: AppColors.brand,
                     ),
                     _buildActionNavButton(
-                      title: 'بلّغ عن مشكلة',
+                      title: 'بلّغ على مشكل',
                       svgIcon: DwIcons.report,
                       onTap: onReportIssue,
                     ),
@@ -207,7 +211,7 @@ class DwSidebar extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'سجّل صوتك أو اكتب عن يومك وأنا أرتّبه في عوالمك.',
+                            'سجّل صوتك ولا اكتب واش درت اليوم وأنا نرتبهالك في عوالمك.',
                             style: GoogleFonts.tajawal(
                               fontSize: 12,
                               color: AppColors.inkMuted,
@@ -224,140 +228,169 @@ class DwSidebar extends StatelessWidget {
 
             // User Footer Section
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: const BoxDecoration(
                 border: Border(
                   top: BorderSide(color: AppColors.hairline, width: 1),
                 ),
               ),
-              child: Row(
-                children: [
-                  // الأفاتار
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: const BoxDecoration(
-                      color: AppColors.brandTint,
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      avatarLetter,
-                      style: GoogleFonts.lemonada(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.brandDeep,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-
-                  // الاسم والوصف
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          userName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.tajawal(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.ink,
-                          ),
-                        ),
-                        Text(
-                          'دفترك الشخصي',
-                          style: GoogleFonts.tajawal(
-                            fontSize: 11,
-                            color: AppColors.inkFaint,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // زر التحديث
-                  if (onRefresh != null)
-                    IconButton(
-                      icon: DwIcons.svg(DwIcons.refresh, color: AppColors.inkMuted, size: 18),
-                      onPressed: onRefresh,
-                      visualDensity: VisualDensity.compact,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                    ),
-
-                  // زر الإشعارات
-                  if (onNotificationsPressed != null)
-                    Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        IconButton(
-                          icon: DwIcons.svg(DwIcons.bell, color: AppColors.inkMuted, size: 19),
-                          onPressed: onNotificationsPressed,
-                          visualDensity: VisualDensity.compact,
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                        ),
-                        if (unreadNotificationsCount > 0)
-                          Positioned(
-                            top: -2,
-                            right: -2,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 4),
-                              height: 15,
-                              constraints: const BoxConstraints(minWidth: 15),
-                              decoration: BoxDecoration(
-                                color: AppColors.health,
-                                borderRadius: BorderRadius.circular(999),
-                                border: Border.all(color: AppColors.surfaceCard, width: 1.5),
-                              ),
-                              alignment: Alignment.center,
-                              child: Text(
-                                '$unreadNotificationsCount',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.bold,
-                                  height: 1,
+              child: Material(
+                color: Colors.transparent,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                  child: Row(
+                    children: [
+                      // كارت المستخدم التفاعلي لنقله إلى "دوّنلي يعرف عنك"
+                      Expanded(
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(10),
+                          onTap: () => onSelectTab(DwTab.about),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                            child: Row(
+                              children: [
+                                // الأفاتار
+                                Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.brandTint,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    avatarLetter,
+                                    style: GoogleFonts.lemonada(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.brandDeep,
+                                    ),
+                                  ),
                                 ),
-                              ),
+                                const SizedBox(width: 8),
+
+                                // الاسم والوصف
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        effectiveName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: GoogleFonts.tajawal(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.ink,
+                                        ),
+                                      ),
+                                      Row(
+                                        children: [
+                                          Text(
+                                            'يعرف عنك 🧠',
+                                            style: GoogleFonts.tajawal(
+                                              fontSize: 10.5,
+                                              color: AppColors.inkMuted,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 2),
+                                          const Icon(
+                                            Icons.arrow_back_ios_new,
+                                            size: 8,
+                                            color: AppColors.inkFaint,
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                      ],
-                    ),
-
-                  // زر تسجيل الخروج
-                  IconButton(
-                    icon: const Text(
-                      '⎋',
-                      style: TextStyle(
-                        fontSize: 18,
-                        color: AppColors.inkFaint,
-                        fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                    tooltip: 'خروج',
-                    onPressed: () async {
-                      await auth.logout();
-                      if (context.mounted) {
-                        Navigator.pop(context);
-                      }
-                    },
-                    visualDensity: VisualDensity.compact,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(minWidth: 30, minHeight: 30),
+
+                      // زر التحديث
+                      if (onRefresh != null)
+                        IconButton(
+                          icon: DwIcons.svg(DwIcons.refresh, color: AppColors.inkMuted, size: 17),
+                          onPressed: onRefresh,
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                        ),
+
+                      // زر الإشعارات
+                      if (onNotificationsPressed != null)
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            IconButton(
+                              icon: DwIcons.svg(DwIcons.bell, color: AppColors.inkMuted, size: 18),
+                              onPressed: onNotificationsPressed,
+                              visualDensity: VisualDensity.compact,
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                            ),
+                            if (unreadNotificationsCount > 0)
+                              Positioned(
+                                top: -2,
+                                right: -2,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                                  height: 15,
+                                  constraints: const BoxConstraints(minWidth: 15),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.health,
+                                    borderRadius: BorderRadius.circular(999),
+                                    border: Border.all(color: AppColors.surfaceCard, width: 1.5),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    '$unreadNotificationsCount',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.bold,
+                                      height: 1,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+
+                      // زر تسجيل الخروج
+                      IconButton(
+                        icon: const Text(
+                          '⎋',
+                          style: TextStyle(
+                            fontSize: 18,
+                            color: AppColors.inkFaint,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        tooltip: 'خروج',
+                        onPressed: () async {
+                          await auth.logout();
+                          if (context.mounted) {
+                            Navigator.pop(context);
+                          }
+                        },
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+                      ),
+                    ],
                   ),
-                ],
-              ),
             ),
-          ],
+          ),
         ),
-      ),
-    );
-  }
+      ],
+    ),
+  ),
+);
+}
 
   Widget _buildNavGroup(String label) {
     return Padding(

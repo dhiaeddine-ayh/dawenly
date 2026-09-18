@@ -229,6 +229,271 @@ class DirectAiService {
     return null;
   }
 
+  Future<Map<String, dynamic>?> chatWithActions({
+    required List<Map<String, String>> messages,
+    required String userContext,
+  }) async {
+    if (_apiKey.isEmpty) await init();
+    if (_apiKey.isEmpty) return null;
+
+    final systemPrompt = '''
+أنت "دوّنلي" — المساعد الشخصي الذكي ونظام تشغيل الحياة اليومية (Life OS)، الصديق الوفي للمستخدم الذي يفهم لهجته (الجزائرية والمغاربية والعربية) وطريقة كلامه.
+
+# سياق المستخدم وبياناته الحالية المتاحة لديك:
+$userContext
+
+# تعليمات الرد:
+1. (reply): أجب المستخدم بلطف وذكاء وتلقائية واختصار بالدارجة الجزائرية المحترمة الدافئة أو العربية القريبة من أسلوبه، ناده باسمه إن كان معروفاً في السياق، وتجنب العاميات الشرقية تماماً.
+2. (profile): إذا ذكر المستخدم في كلامه أي معلومة شخصية أو حقيقة ثابتة عن نفسه (اسمه، وظيفته، دراسته، جامعته، أمراضه المزمنة، حساسية معينة، بلد/مدينة إقامته، تفضيلاته الشخصية، عائلته)، استخرجها فوراً لحفظها في ذاكرته الدائمة:
+   [ { "category": "هوية|دراسة_وشغل|صحة|تفضيلات|علاقات|أخرى", "key": "اسم_المعلومة", "value": "قيمتها" } ]
+3. (finances): إذا ذكر المستخدم أو طلب تسجيل مصروف أو مدخول (مثال: "شريت قهوة بـ 50 دج" أو "سجل أني خلصت 2000 دج"):
+   [ { "amount": رقم_المبلغ, "category": "أكل|مواصلات|فواتير|صحة|تسوق|ترفيه|بيت|شغل|تعليم|أخرى", "direction": "expense|income", "note": "تفاصيل" } ]
+4. (tasks): إذا ذكر المستخدم أو طلب إضافة مهمة أو موعد:
+   [ { "title": "عنوان المهمة", "date": "YYYY-MM-DD أو اليوم/غداً", "time": "وقت إن وجد" } ]
+5. (habits): إذا ذكر إنجاز عادة:
+   [ "اسم العادة" ]
+6. (health): إذا ذكر شعوراً صحياً، دواءً، عرضاً، أو نوماً:
+   [ { "category": "المزاج|رياضة|نوم|أكل|دواء|عرض", "detail": "تفاصيل" } ]
+7. (receipts): قائمة نصوص إيصالات رمزية مختصرة تؤكد ما تم تنفيذه فعلياً (مثل: ["🪪 حفظت اسمك: ضياء", "💰 سجلت مصروف: 50 د.ج (قهوة)", "📌 أضفت مهمة: موعد غداً"]). إذا لم تكن هناك عمليات، اتركها مصفوفة فارغة [].
+
+أرجع الرد دائماً ككائن JSON فقط بالشكل التالي:
+{
+  "reply": "الرد الحواري اللطيف هنا",
+  "receipts": ["..."],
+  "profile": [...],
+  "finances": [...],
+  "tasks": [...],
+  "habits": [...],
+  "health": [...]
+}
+''';
+
+    try {
+      String? responseContent;
+
+      if (_provider == 'gemini') {
+        final uri = Uri.parse(
+          'https://generativelanguage.googleapis.com/v1beta/models/$_model:generateContent?key=$_apiKey',
+        );
+        final contentsList = <Map<String, dynamic>>[];
+        for (final m in messages) {
+          contentsList.add({
+            'role': m['role'] == 'assistant' ? 'model' : 'user',
+            'parts': [
+              {'text': m['content'] ?? ''}
+            ],
+          });
+        }
+        final res = await http.post(
+          uri,
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'system_instruction': {
+              'parts': [
+                {'text': systemPrompt}
+              ]
+            },
+            'contents': contentsList,
+            'generationConfig': {
+              'temperature': 0.3,
+              'maxOutputTokens': 1500,
+            }
+          }),
+        ).timeout(const Duration(seconds: 25));
+
+        if (res.statusCode == 200) {
+          final data = jsonDecode(utf8.decode(res.bodyBytes));
+          responseContent = data['candidates']?[0]?['content']?['parts']?[0]?['text']?.toString();
+        }
+      } else {
+        // OpenAI / OpenRouter
+        final endpoint = _cleanChatEndpoint(_baseUrl);
+        final uri = Uri.parse(endpoint);
+
+        final promptMessages = <Map<String, String>>[
+          {'role': 'system', 'content': systemPrompt},
+          ...messages,
+        ];
+
+        final headers = <String, String>{
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $_apiKey',
+        };
+        if (_provider == 'openrouter' || endpoint.contains('openrouter')) {
+          headers['HTTP-Referer'] = 'https://dawenly.app';
+          headers['X-Title'] = 'Dawenly';
+        }
+
+        final res = await http.post(
+          uri,
+          headers: headers,
+          body: jsonEncode({
+            'model': _model,
+            'messages': promptMessages,
+            'max_tokens': 1500,
+            'temperature': 0.3,
+          }),
+        ).timeout(const Duration(seconds: 25));
+
+        if (res.statusCode == 200) {
+          final data = jsonDecode(utf8.decode(res.bodyBytes));
+          responseContent = data['choices']?[0]?['message']?['content']?.toString();
+        }
+      }
+
+      if (responseContent != null && responseContent.isNotEmpty) {
+        final parsed = _extractJson(responseContent);
+        if (parsed != null) {
+          return parsed;
+        }
+        return {
+          'reply': responseContent.trim(),
+          'receipts': <String>[],
+        };
+      }
+    } catch (e) {
+      debugPrint('chatWithActions error: $e');
+    }
+    return null;
+  }
+
+  /* ===================== إعادة صياغة وتنقيح وتفكيك الكلام ===================== */
+
+  /// Takes raw speech-to-text transcript (often containing dialectal Algerian/Arabic words,
+  /// hesitation, phonetic errors, or fragmented speech), reformulates it into polished, clear
+  /// language preserving the user's authentic meaning, and extracts actionable life domains.
+  Future<Map<String, dynamic>?> reformulateAndExtract(String rawTranscript) async {
+    final raw = rawTranscript.trim();
+    if (raw.isEmpty) return null;
+
+    if (_apiKey.isEmpty) await init();
+    if (_apiKey.isEmpty) return null;
+
+    const systemPrompt = '''
+أنت المحرر والوكيل الذكي لتطبيق «دوّنلي» (Dawenly) لتنظيم الحياة اليومية.
+المستخدم قام بتسجيل صوتي وهذا هو التفريغ المباشر (قد يحتوي على عامية جزائرية/مغاربية/عربية، كلمات متداخلة، تلعثم، أخطاء إملائية صوتية، أو أفكار مبعثرة).
+
+مهمتك:
+1. (clean_text): تنقيح وإعادة صياغة الكلام ليصبح واضحاً وسلساً ومفهوماً تماماً بأسلوب طبيعي جميل، مع تصحيح الكلمات المحرفة صوتياً، والحفاظ التام على مقصد المستخدم ومعناه الأصلي 100%.
+2. (reply): رد ذكي ولطيف ومختصر من دوّنلي بالدارجة الجزائرية الدافئة يؤكد استيعابه لكلام المستخدم وما قام بتدوينه.
+3. (receipts): قائمة نصوص إيصالات رمزية مختصرة لما تم تنفيذه (مثل: ["💰 ➖ صرف: 500 د.ج (قهوة)", "✅ مهمة: الاتصال بالطبيب غداً", "🏃 رياضة: تمرين الصالة"]).
+4. استخراج البنود الحياتية المنظمة بدقة:
+    - "profile": مصفوفة معلومات بروفايل ثابتة للمستخدم إن ذكرها (مثل اسمه، بلده، وظيفته، دراسته، أمراضه المزمنة، حساسيته) [ { "category": "هوية|دراسة_وشغل|صحة|تفضيلات|علاقات|أخرى", "key": "اسم_المعلومة", "value": "قيمتها" } ]
+    - "finances": مصفوفة كائنات إن وجدت مصاريف أو مداخيل [ { "amount": رقم_المبلغ, "category": "أكل|مواصلات|فواتير|صحة|تسوق|ترفيه|بيت|شغل|تعليم|أخرى", "direction": "expense|income", "note": "وصف_المصروف" } ]
+    - "tasks": مصفوفة مهام ينوي فعلها [ { "title": "عنوان المهمة", "date": "تاريخ إن وجد مثل غداً أو YYYY-MM-DD", "time": "وقت إن وجد" } ]
+    - "habits": مصفوفة أسماء العادات المنجزة [ "شرب الماء", "ممارسة الرياضة", "قراءة" ]
+    - "health": مصفوفة أمور صحية أو مزاج أو نوم أو رياضة [ { "category": "المزاج|رياضة|نوم|أكل|دواء|عرض", "detail": "تفاصيل" } ]
+
+يجب أن يكون ردك عبارة عن كائن JSON فقط بدون أي نصوص قبلها أو بعدها:
+{
+  "clean_text": "...",
+  "reply": "...",
+  "receipts": [...],
+  "profile": [...],
+  "finances": [...],
+  "tasks": [...],
+  "habits": [...],
+  "health": [...]
+}
+''';
+
+    try {
+      String? responseContent;
+
+      if (_provider == 'gemini') {
+        final uri = Uri.parse(
+          'https://generativelanguage.googleapis.com/v1beta/models/$_model:generateContent?key=$_apiKey',
+        );
+        final res = await http.post(
+          uri,
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'contents': [
+              {
+                'parts': [
+                  {'text': '$systemPrompt\n\nنص التسجيل الصوتي:\n"$raw"'}
+                ]
+              }
+            ],
+            'generationConfig': {
+              'temperature': 0.2,
+              'maxOutputTokens': 1500,
+            }
+          }),
+        ).timeout(const Duration(seconds: 25));
+
+        if (res.statusCode == 200) {
+          final data = jsonDecode(utf8.decode(res.bodyBytes));
+          responseContent = data['candidates']?[0]?['content']?['parts']?[0]?['text']?.toString();
+        }
+      } else {
+        // OpenAI / OpenRouter / Custom
+        final endpoint = _cleanChatEndpoint(_baseUrl);
+        final uri = Uri.parse(endpoint);
+
+        final headers = <String, String>{
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $_apiKey',
+        };
+        if (_provider == 'openrouter' || endpoint.contains('openrouter')) {
+          headers['HTTP-Referer'] = 'https://dawenly.app';
+          headers['X-Title'] = 'Dawenly';
+        }
+
+        final res = await http.post(
+          uri,
+          headers: headers,
+          body: jsonEncode({
+            'model': _model,
+            'messages': [
+              {'role': 'system', 'content': systemPrompt},
+              {'role': 'user', 'content': raw},
+            ],
+            'max_tokens': 1500,
+            'temperature': 0.2,
+          }),
+        ).timeout(const Duration(seconds: 25));
+
+        if (res.statusCode == 200) {
+          final data = jsonDecode(utf8.decode(res.bodyBytes));
+          responseContent = data['choices']?[0]?['message']?['content']?.toString();
+        }
+      }
+
+      if (responseContent != null && responseContent.isNotEmpty) {
+        final parsed = _extractJson(responseContent);
+        if (parsed != null) {
+          return parsed;
+        }
+      }
+    } catch (e) {
+      debugPrint('Direct AI reformulateAndExtract error: $e');
+    }
+
+    return null;
+  }
+
+  Map<String, dynamic>? _extractJson(String content) {
+    try {
+      final jsonBlockRegex = RegExp(r'```(?:json)?\s*([\s\S]*?)\s*```', multiLine: true);
+      final match = jsonBlockRegex.firstMatch(content);
+      final jsonToParse = match != null ? match.group(1)! : content;
+
+      final start = jsonToParse.indexOf('{');
+      final end = jsonToParse.lastIndexOf('}');
+      if (start != -1 && end != -1 && end >= start) {
+        final sub = jsonToParse.substring(start, end + 1);
+        final decoded = jsonDecode(sub);
+        if (decoded is Map) {
+          return Map<String, dynamic>.from(decoded);
+        }
+      }
+    } catch (e) {
+      debugPrint('Error parsing AI JSON output: $e\nRaw: $content');
+    }
+    return null;
+  }
+
   /* ===================== تحويل النص لصوت (TTS) ===================== */
 
   Future<Uint8List?> synthesizeSpeech({

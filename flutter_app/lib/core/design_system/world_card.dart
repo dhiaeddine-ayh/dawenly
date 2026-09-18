@@ -76,67 +76,75 @@ class WorldCard extends StatelessWidget {
         children: [
           // رأس الكارت: خلفية ملونة ناعمة مع الرسم التوضيحي الأصلي
           Container(
-            height: 84,
+            height: 70,
             color: _washColor,
             alignment: Alignment.center,
             child: SvgPicture.asset(
               _assetPath,
-              width: 62,
-              height: 62,
+              width: 50,
+              height: 50,
               fit: BoxFit.contain,
             ),
           ),
 
           // جسم الكارت
-          Padding(
-            padding: const EdgeInsets.all(12.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // التاج الصغير
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: _washColor,
-                    borderRadius: BorderRadius.circular(AppRadii.pill),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 8.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // التاج الصغير
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: _washColor,
+                          borderRadius: BorderRadius.circular(AppRadii.pill),
+                        ),
+                        child: Text(
+                          title,
+                          style: GoogleFonts.tajawal(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: _deepColor,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+
+                      // الرقم أو المقياس
+                      Text(
+                        metric,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.lemonada(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.ink,
+                        ),
+                      ),
+                    ],
                   ),
-                  child: Text(
-                    title,
+
+                  // الوصف التوضيحي
+                  Text(
+                    caption,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.tajawal(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: _deepColor,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.inkMuted,
+                      height: 1.25,
                     ),
                   ),
-                ),
-                const SizedBox(height: 6),
-
-                // الرقم أو المقياس
-                Text(
-                  metric,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.lemonada(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.ink,
-                  ),
-                ),
-                const SizedBox(height: 3),
-
-                // الوصف التوضيحي
-                Text(
-                  caption,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.tajawal(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w400,
-                    color: AppColors.inkMuted,
-                    height: 1.35,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],

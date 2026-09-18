@@ -14,12 +14,14 @@ class AssetItemModel {
     required this.type,
     this.quantity = 0.0,
     this.karat = 21,
-    this.currency = 'EGP',
+    this.currency = 'DZD',
     this.manualValue,
     this.goal,
   });
 
   factory AssetItemModel.fromJson(Map<String, dynamic> json) {
+    final rawCur = json['currency']?.toString();
+    final cur = (rawCur == 'EGP' || rawCur == 'جنيه') ? 'DZD' : (rawCur ?? 'DZD');
     return AssetItemModel(
       id: json['id'] is int ? json['id'] : int.tryParse(json['id']?.toString() ?? '0') ?? 0,
       name: json['name']?.toString() ?? '',
@@ -30,7 +32,7 @@ class AssetItemModel {
       karat: json['karat'] is int
           ? json['karat']
           : int.tryParse(json['karat']?.toString() ?? '21'),
-      currency: json['currency']?.toString() ?? 'EGP',
+      currency: cur,
       manualValue: json['manual_value'] != null
           ? (json['manual_value'] as num).toDouble()
           : null,
@@ -51,14 +53,16 @@ class AssetItemModel {
     };
   }
 
-  double calculateValueEgp({double goldG24 = 3700.0, Map<String, double>? rates}) {
+  double calculateValueEgp({double goldG24 = 14500.0, Map<String, double>? rates}) {
     final currencyRates = rates ?? {
+      'DZD': 1.0,
       'EGP': 1.0,
-      'USD': 48.60,
-      'EUR': 52.80,
-      'SAR': 12.95,
-      'AED': 13.23,
-      'GBP': 62.10,
+      'USD': 215.0,
+      'EUR': 240.0,
+      'SAR': 57.0,
+      'AED': 58.5,
+      'CAD': 155.0,
+      'GBP': 275.0,
     };
 
     if (type == 'gold') {
@@ -71,4 +75,7 @@ class AssetItemModel {
       return manualValue ?? 0.0;
     }
   }
+
+  double calculateValueDzd({double goldG24 = 14500.0, Map<String, double>? rates}) =>
+      calculateValueEgp(goldG24: goldG24, rates: rates);
 }

@@ -8,7 +8,19 @@ import '../models/health_item.dart';
 import '../models/goal_item.dart';
 import '../models/entry_item.dart';
 import '../models/asset_item.dart';
+import '../models/metric_item.dart';
+import '../models/profile_fact.dart';
+import '../services/direct_ai_service.dart';
 import '../services/local_storage_service.dart';
+
+extension _IterableExtensions<T> on Iterable<T> {
+  T? firstWhereOrNull(bool Function(T element) test) {
+    for (final element in this) {
+      if (test(element)) return element;
+    }
+    return null;
+  }
+}
 
 class DataProvider extends ChangeNotifier {
   final ApiClient _api = ApiClient();
@@ -22,11 +34,13 @@ class DataProvider extends ChangeNotifier {
   List<GoalItemModel> _goals = [];
   List<EntryItemModel> _entries = [];
   List<AssetItemModel> _assets = [];
+  List<MetricItemModel> _metrics = [];
+  List<ProfileFact> _profileFacts = [];
   List<Map<String, dynamic>> _notifications = [];
   Map<String, dynamic> _overview = {};
 
-  double _goldG24Price = 7145.0;
-  double _usdRate = 51.80;
+  double _goldG24Price = 14500.0;
+  double _usdRate = 215.0;
 
   bool get isLoading => _isLoading;
   List<HabitModel> get habits => _habits;
@@ -34,6 +48,8 @@ class DataProvider extends ChangeNotifier {
   List<FinanceItemModel> get finances => _finances;
   List<HealthItemModel> get healthItems => _healthItems;
   List<GoalItemModel> get goals => _goals;
+  List<MetricItemModel> get metrics => _metrics;
+  List<ProfileFact> get profileFacts => _profileFacts;
   List<EntryItemModel> get entries => _entries;
   List<AssetItemModel> get assets => _assets;
   List<Map<String, dynamic>> get notifications => _notifications;
@@ -42,6 +58,32 @@ class DataProvider extends ChangeNotifier {
   Map<String, dynamic> get overview => _overview;
   double get goldG24Price => _goldG24Price;
   double get usdRate => _usdRate;
+  Map<String, dynamic>? _finBudget;
+  Map<String, dynamic>? get finBudget => _finBudget;
+
+  final TextEditingController _composerController = TextEditingController();
+  TextEditingController get composerController => _composerController;
+
+  void appendVoiceTranscriptToComposer(String text) {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty) return;
+    final current = _composerController.text.trim();
+    if (current.isEmpty) {
+      _composerController.text = trimmed;
+    } else {
+      _composerController.text = '$current $trimmed';
+    }
+    _composerController.selection = TextSelection.fromPosition(
+      TextPosition(offset: _composerController.text.length),
+    );
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _composerController.dispose();
+    super.dispose();
+  }
 
   double get totalGoldValue => _assets
       .where((a) => a.type == 'gold')
@@ -101,6 +143,8 @@ class DataProvider extends ChangeNotifier {
         _api.get('/api/problems').timeout(const Duration(seconds: 4)),
         _api.get('/api/notifications').timeout(const Duration(seconds: 4)),
         _api.get('/api/me').timeout(const Duration(seconds: 4)),
+        _api.get('/api/finance-budget').timeout(const Duration(seconds: 4)),
+        _api.get('/api/metrics').timeout(const Duration(seconds: 4)),
       ]);
 
       final tasksRes = results[0];
@@ -115,6 +159,8 @@ class DataProvider extends ChangeNotifier {
       final problemsRes = results[9];
       final notifsRes = results[10];
       final meRes = results[11];
+      final budgetRes = results[12];
+      final metricsRes = results[13];
 
       if (tasksRes.statusCode == 200) {
         final raw = jsonDecode(utf8.decode(tasksRes.bodyBytes));
@@ -148,6 +194,13 @@ class DataProvider extends ChangeNotifier {
         final raw = jsonDecode(utf8.decode(goalsRes.bodyBytes));
         if (raw is List) {
           _goals = raw.map((e) => GoalItemModel.fromJson(Map<String, dynamic>.from(e))).toList();
+        }
+      }
+
+      if (metricsRes.statusCode == 200) {
+        final raw = jsonDecode(utf8.decode(metricsRes.bodyBytes));
+        if (raw is List) {
+          _metrics = raw.map((e) => MetricItemModel.fromJson(Map<String, dynamic>.from(e))).toList();
         }
       }
 
@@ -238,6 +291,13 @@ class DataProvider extends ChangeNotifier {
         }
       }
 
+      if (budgetRes.statusCode == 200) {
+        final raw = jsonDecode(utf8.decode(budgetRes.bodyBytes));
+        if (raw is Map) {
+          _finBudget = Map<String, dynamic>.from(raw);
+        }
+      }
+
       loadedFromApi = true;
       await _cacheCurrentStateLocally();
     } catch (_) {
@@ -276,6 +336,16 @@ class DataProvider extends ChangeNotifier {
       final assetsList = (data['assets'] ?? []) as List;
       _assets = assetsList.map((e) => AssetItemModel.fromJson(Map<String, dynamic>.from(e))).toList();
 
+      final metricsList = (data['metrics'] ?? []) as List;
+      _metrics = metricsList.map((e) => MetricItemModel.fromJson(Map<String, dynamic>.from(e))).toList();
+
+      final factsList = (data['profile_facts'] ?? []) as List;
+      _profileFacts = factsList.map((e) => ProfileFact.fromJson(Map<String, dynamic>.from(e))).toList();
+
+      if (data['finBudget'] is Map) {
+        _finBudget = Map<String, dynamic>.from(data['finBudget']);
+      }
+
       _overview = Map<String, dynamic>.from(data['checkin'] ?? {});
     } catch (_) {}
   }
@@ -288,12 +358,219 @@ class DataProvider extends ChangeNotifier {
         'finances': _finances.map((f) => f.toJson()).toList(),
         'health': _healthItems.map((h) => h.toJson()).toList(),
         'goals': _goals.map((g) => g.toJson()).toList(),
+        'metrics': _metrics.map((m) => m.toJson()).toList(),
         'entries': _entries.map((e) => e.toJson()).toList(),
         'assets': _assets.map((a) => a.toJson()).toList(),
+        'profile_facts': _profileFacts.map((f) => f.toJson()).toList(),
+        'finBudget': _finBudget,
         'checkin': _overview,
       };
       await _storage.saveData(data);
     } catch (_) {}
+  }
+
+  // ==================== Profile & Long-Term Memory ====================
+  ProfileFact? findFact(List<String> keywords) {
+    return _profileFacts.firstWhereOrNull((f) =>
+        keywords.any((k) => f.key.trim().toLowerCase() == k.toLowerCase()));
+  }
+
+  String get userName {
+    // 1. Exact match on key
+    final exact = _profileFacts.firstWhereOrNull((f) {
+      final k = f.key.trim().toLowerCase();
+      return k == 'الاسم' || k == 'اسم' || k == 'الاسم الكامل' || k == 'name' || k == 'full name' || k == 'username';
+    });
+    if (exact != null && exact.value.trim().isNotEmpty) return exact.value.trim();
+
+    // 2. Starts with / contains 'اسم' but exclude other people/places
+    final partial = _profileFacts.firstWhereOrNull((f) {
+      final k = f.key.trim().toLowerCase();
+      if (k.contains('صديق') || k.contains('أب') || k.contains('أم') || k.contains('أخ') || k.contains('أخت') ||
+          k.contains('ابن') || k.contains('بنت') || k.contains('زوج') || k.contains('زميل') ||
+          k.contains('جامعة') || k.contains('شركة') || k.contains('مدرسة') || k.contains('مشروع') || k.contains('عمل')) {
+        return false;
+      }
+      return k == 'اسمي' || k.startsWith('الاسم') || k.startsWith('اسم');
+    });
+    return partial?.value.trim() ?? 'مستخدم';
+  }
+
+  String get userCountry {
+    final exact = _profileFacts.firstWhereOrNull((f) {
+      final k = f.key.trim().toLowerCase();
+      return k == 'البلد' || k == 'بلد' || k == 'الجنسية' || k == 'الوطن' || k == 'الدولة' || k == 'country' || k == 'nationality';
+    });
+    if (exact != null && exact.value.trim().isNotEmpty) return exact.value.trim();
+    return 'الجزائر';
+  }
+
+  String get userCurrency {
+    final exact = _profileFacts.firstWhereOrNull((f) {
+      final k = f.key.trim().toLowerCase();
+      return k == 'العملة' || k == 'عملة' || k == 'العملة المعتمدة' || k == 'currency';
+    });
+    if (exact != null && exact.value.trim().isNotEmpty) return exact.value.trim();
+    return 'د.ج';
+  }
+
+  Future<void> addProfileFact(String category, String key, String value) async {
+    final k = key.trim();
+    final v = value.trim();
+    if (k.isEmpty || v.isEmpty) return;
+    _profileFacts.removeWhere((f) => f.key.trim().toLowerCase() == k.toLowerCase());
+    final newFact = ProfileFact(
+      id: DateTime.now().millisecondsSinceEpoch % 1000000,
+      category: category,
+      key: k,
+      value: v,
+      createdAt: DateTime.now(),
+    );
+    _profileFacts.insert(0, newFact);
+    notifyListeners();
+    await _cacheCurrentStateLocally();
+  }
+
+  Future<void> deleteProfileFact(int id) async {
+    _profileFacts.removeWhere((f) => f.id == id);
+    notifyListeners();
+    await _cacheCurrentStateLocally();
+  }
+
+  String buildFullAiContext() {
+    final buf = StringBuffer();
+    buf.writeln('# هوية المستخدم الأساسية والذاكرة الدائمة:');
+    buf.writeln('- الاسم الأساسي: $userName');
+    buf.writeln('- البلد / الجنسية: $userCountry');
+    buf.writeln('- العملة المعتمدة: $userCurrency');
+
+    if (_profileFacts.isNotEmpty) {
+      buf.writeln('\n## حقائق وتفاصيل إضافية يعرفها دوّنلي عن المستخدم:');
+      for (final f in _profileFacts) {
+        buf.writeln('- [${f.category}] ${f.key}: ${f.value}');
+      }
+    }
+
+    final todayStr = DateTime.now().toIso8601String().substring(0, 10);
+    buf.writeln('\n# ملخص اليوم الحالي ($todayStr):');
+    buf.writeln('- الستريك الحالي للتدوين: $computedStreak يوم');
+    buf.writeln('- إجمالي مصاريف الشهر: $totalExpenses $userCurrency');
+
+    if (todayTasks.isNotEmpty) {
+      buf.writeln('- مهام اليوم:');
+      for (final t in todayTasks) {
+        buf.writeln('  * ${t.title} [${t.done ? "مكتملة ✅" : "قيد الإنجاز ⏳"}]${t.time != null && t.time!.isNotEmpty ? " (الساعة: ${t.time})" : ""}');
+      }
+    }
+
+    if (_habits.isNotEmpty) {
+      buf.writeln('- العادات النشطة:');
+      for (final h in _habits) {
+        final doneToday = h.logs.contains(todayStr);
+        buf.writeln('  * ${h.title} [${doneToday ? "مكتملة اليوم ✅" : "لم تكتمل بعد ⏳"}] (ستريك: ${h.streak} يوم)');
+      }
+    }
+
+    if (_entries.isNotEmpty) {
+      buf.writeln('\n# آخر تدوينات دفتر اليوميات:');
+      for (final e in _entries.take(4)) {
+        final date = e.createdAt.length >= 10 ? e.createdAt.substring(0, 10) : e.createdAt;
+        buf.writeln('- ($date): ${e.text}');
+      }
+    }
+
+    return buf.toString();
+  }
+
+  Future<Map<String, dynamic>> executeAgentActions(Map<String, dynamic> agentResult, {String? defaultText}) async {
+    final cleanText = agentResult['clean_text']?.toString() ?? defaultText ?? '';
+    final receipts = (agentResult['receipts'] as List?)?.map((e) => e.toString()).toList() ?? [];
+
+    // 1. Profile facts
+    if (agentResult['profile'] is List) {
+      for (final p in agentResult['profile']) {
+        if (p is Map) {
+          final cat = p['category']?.toString() ?? 'أخرى';
+          final k = (p['fact_key'] ?? p['key'])?.toString() ?? '';
+          final v = p['value']?.toString() ?? '';
+          if (k.isNotEmpty && v.isNotEmpty) {
+            await addProfileFact(cat, k, v);
+            receipts.add('🪪 حفظت في الذاكرة: $k ($v)');
+          }
+        }
+      }
+    }
+
+    // 2. Finances
+    if (agentResult['finances'] is List) {
+      for (final f in agentResult['finances']) {
+        if (f is Map) {
+          final amt = (f['amount'] as num?)?.toDouble() ?? 0.0;
+          if (amt > 0) {
+            await addFinance(
+              amount: amt,
+              category: f['category']?.toString() ?? 'أخرى',
+              type: f['direction']?.toString() ?? f['type']?.toString() ?? 'expense',
+              note: f['note']?.toString() ?? cleanText,
+            );
+          }
+        }
+      }
+    }
+
+    // 3. Tasks
+    if (agentResult['tasks'] is List) {
+      for (final t in agentResult['tasks']) {
+        if (t is Map) {
+          final title = t['title']?.toString() ?? '';
+          if (title.isNotEmpty) {
+            await addTask(
+              title,
+              date: t['date']?.toString(),
+              time: t['time']?.toString(),
+              note: t['note']?.toString(),
+            );
+          }
+        }
+      }
+    }
+
+    // 4. Habits
+    if (agentResult['habits'] is List) {
+      for (final h in agentResult['habits']) {
+        final habitName = h is Map ? h['name']?.toString() ?? '' : h.toString();
+        if (habitName.isNotEmpty) {
+          final existingIdx = _habits.indexWhere(
+            (hab) => hab.title.contains(habitName) || habitName.contains(hab.title),
+          );
+          if (existingIdx != -1) {
+            final today = DateTime.now().toIso8601String().substring(0, 10);
+            if (!_habits[existingIdx].logs.contains(today)) {
+              await toggleHabit(_habits[existingIdx].id, today);
+            }
+          } else {
+            await addHabit(habitName);
+          }
+        }
+      }
+    }
+
+    // 5. Health
+    if (agentResult['health'] is List) {
+      for (final hl in agentResult['health']) {
+        if (hl is Map) {
+          final cat = hl['category']?.toString() ?? 'المزاج';
+          final det = hl['detail']?.toString() ?? cleanText;
+          await addHealth(cat, det);
+        }
+      }
+    }
+
+    await loadAll();
+    return {
+      'receipts': receipts,
+      'clean_text': cleanText,
+    };
   }
 
   // ==================== 1. AI Agent Logging (/api/log) ====================
@@ -304,20 +581,63 @@ class DataProvider extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
+    // 1. Try backend /api/log if server is reachable
     try {
       final res = await _api.post('/api/log', body: {'text': query});
       if (res.statusCode == 200) {
         final data = jsonDecode(utf8.decode(res.bodyBytes));
         await loadAll();
+        _isLoading = false;
+        notifyListeners();
         return Map<String, dynamic>.from(data);
       }
     } catch (_) {}
 
-    // Fallback: add locally if offline
+    // 2. Direct AI Agent processing (OpenRouter / OpenAI / Gemini configured by user)
+    try {
+      final direct = DirectAiService();
+      await direct.init();
+      if (direct.isConfigured) {
+        final agentResult = await direct.reformulateAndExtract(query);
+        if (agentResult != null) {
+          final cleanText = agentResult['clean_text']?.toString() ?? query;
+          final reply = agentResult['reply']?.toString() ?? 'تم تنظيم وتدوين كلامك بنجاح 🌿';
+
+          // Apply all actions (profile facts, finances, tasks, habits, health)
+          final execRes = await executeAgentActions(agentResult, defaultText: cleanText);
+          final receipts = (execRes['receipts'] as List?)?.map((e) => e.toString()).toList() ??
+              (agentResult['receipts'] as List?)?.map((e) => e.toString()).toList() ??
+              [];
+
+          // Save the clean, reformulated text into journal
+          await addEntry(cleanText, type: 'journal');
+
+          _isLoading = false;
+          await loadAll();
+          return {
+            'ok': true,
+            'reply': reply,
+            'receipts': receipts,
+            'clean_text': cleanText,
+            'transcript': query,
+          };
+        }
+      }
+    } catch (e) {
+      debugPrint('Direct AI agent error: $e');
+    }
+
+    // Fallback: add raw entry locally if offline without AI
     await addEntry(query);
     _isLoading = false;
     notifyListeners();
-    return null;
+    return {
+      'ok': true,
+      'reply': 'تم تدوين ملاحظتك بنجاح ✍️\n"$query"',
+      'receipts': ['📝 تم الحفظ في اليوميات'],
+      'clean_text': query,
+      'transcript': query,
+    };
   }
 
   // ==================== 2. Tasks Operations (/api/tasks) ====================
@@ -337,7 +657,7 @@ class DataProvider extends ChangeNotifier {
     await _cacheCurrentStateLocally();
   }
 
-  Future<bool> addTask(String title, {String? date, String? time, String? note}) async {
+  Future<bool> addTask(String title, {String? date, String? time, String? note, String? resources}) async {
     final newId = DateTime.now().millisecondsSinceEpoch % 1000000;
     _tasks.insert(
       0,
@@ -348,6 +668,7 @@ class DataProvider extends ChangeNotifier {
         date: date,
         time: time,
         note: note,
+        resources: resources,
       ),
     );
     notifyListeners();
@@ -355,9 +676,10 @@ class DataProvider extends ChangeNotifier {
     try {
       final res = await _api.post('/api/tasks', body: {
         'title': title,
-        'dueDate': date,
+        'dueDate': date ?? '',
         'dueTime': time,
         'note': note,
+        'resources': resources,
       });
       if (res.statusCode == 200) {
         final data = jsonDecode(utf8.decode(res.bodyBytes));
@@ -367,6 +689,42 @@ class DataProvider extends ChangeNotifier {
           notifyListeners();
         }
       }
+    } catch (_) {}
+
+    await _cacheCurrentStateLocally();
+    return true;
+  }
+
+  Future<bool> updateTask(int taskId, {
+    required String title,
+    String? date,
+    String? time,
+    String? note,
+    String? resources,
+  }) async {
+    final idx = _tasks.indexWhere((t) => t.id == taskId);
+    if (idx != -1) {
+      final old = _tasks[idx];
+      _tasks[idx] = TaskModel(
+        id: old.id,
+        title: title,
+        date: date,
+        time: time,
+        done: old.done,
+        note: note,
+        resources: resources,
+      );
+      notifyListeners();
+    }
+
+    try {
+      await _api.put('/api/tasks/$taskId', body: {
+        'title': title,
+        'due_date': date ?? '',
+        'due_time': time,
+        'note': note,
+        'resources': resources,
+      });
     } catch (_) {}
 
     await _cacheCurrentStateLocally();
@@ -462,7 +820,7 @@ class DataProvider extends ChangeNotifier {
     String? note,
     String type = 'expense',
     String? date,
-    String? currency = 'EGP',
+    String? currency = 'DZD',
   }) async {
     final newId = DateTime.now().millisecondsSinceEpoch % 1000000;
     final entryDate = date ?? DateTime.now().toIso8601String().substring(0, 10);
@@ -502,6 +860,66 @@ class DataProvider extends ChangeNotifier {
 
     try {
       await _api.delete('/api/finance/$financeId');
+    } catch (_) {}
+
+    await _cacheCurrentStateLocally();
+  }
+
+  Future<bool> updateFinance({
+    required int id,
+    required double amount,
+    required String category,
+    String? note,
+    String type = 'expense',
+    String? date,
+    String? currency = 'DZD',
+  }) async {
+    final idx = _finances.indexWhere((f) => f.id == id);
+    if (idx != -1) {
+      final old = _finances[idx];
+      _finances[idx] = FinanceItemModel(
+        id: id,
+        amount: amount,
+        category: category,
+        type: type,
+        note: note,
+        date: date ?? old.date,
+        currency: currency ?? old.currency,
+      );
+      notifyListeners();
+    }
+
+    try {
+      await _api.put('/api/finance/$id', body: {
+        'amount': amount,
+        'direction': type,
+        'category': category,
+        'note': note,
+        'entryDate': date,
+        'currency': currency,
+      });
+    } catch (_) {}
+
+    await _cacheCurrentStateLocally();
+    return true;
+  }
+
+  Future<void> saveFinanceBudget({double? budget, double? goal}) async {
+    final now = DateTime.now();
+    final monthStr = '${now.year}-${now.month.toString().padLeft(2, '0')}';
+    _finBudget = {
+      'month': monthStr,
+      'budget': budget,
+      'goal': goal,
+    };
+    notifyListeners();
+
+    try {
+      await _api.put('/api/finance-budget', body: {
+        'month': monthStr,
+        'budget': budget,
+        'goal': goal,
+      });
     } catch (_) {}
 
     await _cacheCurrentStateLocally();
@@ -559,7 +977,8 @@ class DataProvider extends ChangeNotifier {
     String? targetDate,
     double? target,
     String? unit,
-    int progress = 0,
+    String? note,
+    String? period,
   }) async {
     final newId = DateTime.now().millisecondsSinceEpoch % 1000000;
     _goals.insert(
@@ -570,17 +989,94 @@ class DataProvider extends ChangeNotifier {
         targetDate: targetDate,
         target: target,
         unit: unit,
-        progress: progress,
+        note: note,
+        period: period,
+        progress: 0,
       ),
     );
     notifyListeners();
 
     try {
-      await _api.post('/api/goals', body: {
+      final res = await _api.post('/api/goals', body: {
         'title': title,
         'deadline': targetDate,
         'target': target,
         'unit': unit,
+        'note': note,
+        'period': period,
+      });
+      if (res.statusCode == 200) {
+        final raw = jsonDecode(utf8.decode(res.bodyBytes));
+        if (raw is Map && raw['goal'] != null) {
+          final idx = _goals.indexWhere((g) => g.id == newId);
+          if (idx != -1) {
+            _goals[idx] = GoalItemModel.fromJson(Map<String, dynamic>.from(raw['goal']));
+            notifyListeners();
+          }
+        }
+      }
+    } catch (_) {}
+
+    await _cacheCurrentStateLocally();
+    return true;
+  }
+
+  Future<bool> updateGoalCurrent(int id, double current) async {
+    final idx = _goals.indexWhere((g) => g.id == id);
+    if (idx != -1) {
+      final old = _goals[idx];
+      int newProg = 0;
+      if (old.target != null && old.target! > 0) {
+        newProg = ((current / old.target!) * 100).clamp(0, 100).round();
+      }
+      _goals[idx] = old.copyWith(current: current, progress: newProg);
+      notifyListeners();
+    }
+
+    try {
+      await _api.put('/api/goals/$id/current', body: {'current': current});
+    } catch (_) {}
+
+    await _cacheCurrentStateLocally();
+    return true;
+  }
+
+  Future<bool> updateGoal({
+    required int id,
+    required String title,
+    double? target,
+    String? unit,
+    String? deadline,
+    String? period,
+    String? resources,
+  }) async {
+    final idx = _goals.indexWhere((g) => g.id == id);
+    if (idx != -1) {
+      final old = _goals[idx];
+      int newProg = old.progress;
+      if (target != null && target > 0) {
+        newProg = ((old.current / target) * 100).clamp(0, 100).round();
+      }
+      _goals[idx] = old.copyWith(
+        title: title,
+        target: target,
+        unit: unit,
+        targetDate: deadline,
+        period: period,
+        resources: resources,
+        progress: newProg,
+      );
+      notifyListeners();
+    }
+
+    try {
+      await _api.put('/api/goals/$id', body: {
+        'title': title,
+        'target': target,
+        'unit': unit,
+        'deadline': deadline,
+        'period': period,
+        'resources': resources,
       });
     } catch (_) {}
 
@@ -597,6 +1093,191 @@ class DataProvider extends ChangeNotifier {
     } catch (_) {}
 
     await _cacheCurrentStateLocally();
+  }
+
+  Future<List<GoalLogEntryModel>> getGoalLog(int goalId) async {
+    try {
+      final res = await _api.get('/api/goals/$goalId/log');
+      if (res.statusCode == 200) {
+        final raw = jsonDecode(utf8.decode(res.bodyBytes));
+        if (raw is List) {
+          return raw.map((e) => GoalLogEntryModel.fromJson(Map<String, dynamic>.from(e))).toList();
+        }
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  Future<bool> saveGoalResources(int goalId, String resources) async {
+    final idx = _goals.indexWhere((g) => g.id == goalId);
+    if (idx != -1) {
+      _goals[idx] = _goals[idx].copyWith(resources: resources);
+      notifyListeners();
+    }
+
+    try {
+      await _api.put('/api/goals/$goalId', body: {'resources': resources});
+    } catch (_) {}
+
+    await _cacheCurrentStateLocally();
+    return true;
+  }
+
+  Future<bool> deleteGoalLogEntry(int logId, int goalId) async {
+    try {
+      await _api.delete('/api/goals/log/$logId');
+      final res = await _api.get('/api/goals');
+      if (res.statusCode == 200) {
+        final raw = jsonDecode(utf8.decode(res.bodyBytes));
+        if (raw is List) {
+          _goals = raw.map((e) => GoalItemModel.fromJson(Map<String, dynamic>.from(e))).toList();
+          notifyListeners();
+        }
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> updateGoalLogEntry(int logId, int goalId, {double? delta, String? note}) async {
+    try {
+      await _api.put('/api/goals/log/$logId', body: {'delta': delta, 'note': note});
+      final res = await _api.get('/api/goals');
+      if (res.statusCode == 200) {
+        final raw = jsonDecode(utf8.decode(res.bodyBytes));
+        if (raw is List) {
+          _goals = raw.map((e) => GoalItemModel.fromJson(Map<String, dynamic>.from(e))).toList();
+          notifyListeners();
+        }
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // ==================== 6.5. Daily Metrics Operations (/api/metrics) ====================
+  Future<bool> addMetric(
+    String title, {
+    double? value,
+    String? unit,
+    String? emoji,
+    double? dailyTarget,
+    String? note,
+  }) async {
+    try {
+      final res = await _api.post('/api/metrics', body: {
+        'title': title,
+        'value': value,
+        'unit': unit,
+        'emoji': emoji,
+        'daily_target': dailyTarget,
+        'note': note,
+      });
+      if (res.statusCode == 200) {
+        final mRes = await _api.get('/api/metrics');
+        if (mRes.statusCode == 200) {
+          final raw = jsonDecode(utf8.decode(mRes.bodyBytes));
+          if (raw is List) {
+            _metrics = raw.map((e) => MetricItemModel.fromJson(Map<String, dynamic>.from(e))).toList();
+            notifyListeners();
+          }
+        }
+      }
+    } catch (_) {}
+
+    await _cacheCurrentStateLocally();
+    return true;
+  }
+
+  Future<bool> logMetricToday(int id, double value) async {
+    try {
+      final res = await _api.post('/api/metrics/$id/day', body: {'value': value});
+      if (res.statusCode == 200) {
+        final mRes = await _api.get('/api/metrics');
+        if (mRes.statusCode == 200) {
+          final raw = jsonDecode(utf8.decode(mRes.bodyBytes));
+          if (raw is List) {
+            _metrics = raw.map((e) => MetricItemModel.fromJson(Map<String, dynamic>.from(e))).toList();
+            notifyListeners();
+          }
+        }
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<List<MetricLogEntryModel>> getMetricHistory(int id) async {
+    try {
+      final res = await _api.get('/api/metrics/$id/history');
+      if (res.statusCode == 200) {
+        final raw = jsonDecode(utf8.decode(res.bodyBytes));
+        if (raw is List) {
+          return raw.map((e) => MetricLogEntryModel.fromJson(Map<String, dynamic>.from(e))).toList();
+        }
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  Future<bool> deleteMetric(int id) async {
+    _metrics.removeWhere((m) => m.id == id);
+    notifyListeners();
+
+    try {
+      await _api.delete('/api/metrics/$id');
+    } catch (_) {}
+
+    await _cacheCurrentStateLocally();
+    return true;
+  }
+
+  Future<bool> deleteMetricLog(int logId, int metricId) async {
+    try {
+      await _api.delete('/api/metrics/log/$logId');
+      final mRes = await _api.get('/api/metrics');
+      if (mRes.statusCode == 200) {
+        final raw = jsonDecode(utf8.decode(mRes.bodyBytes));
+        if (raw is List) {
+          _metrics = raw.map((e) => MetricItemModel.fromJson(Map<String, dynamic>.from(e))).toList();
+          notifyListeners();
+        }
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> updateMetric(
+    int id, {
+    String? title,
+    String? unit,
+    String? emoji,
+    double? dailyTarget,
+  }) async {
+    try {
+      await _api.put('/api/metrics/$id', body: {
+        'title': title,
+        'unit': unit,
+        'emoji': emoji,
+        'daily_target': dailyTarget,
+      });
+      final mRes = await _api.get('/api/metrics');
+      if (mRes.statusCode == 200) {
+        final raw = jsonDecode(utf8.decode(mRes.bodyBytes));
+        if (raw is List) {
+          _metrics = raw.map((e) => MetricItemModel.fromJson(Map<String, dynamic>.from(e))).toList();
+          notifyListeners();
+        }
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
   // ==================== 7. Entries / Dafter Operations ====================
@@ -654,7 +1335,7 @@ class DataProvider extends ChangeNotifier {
     required String type,
     double quantity = 0.0,
     int? karat,
-    String currency = 'EGP',
+    String currency = 'DZD',
     double? manualValue,
     double? goal,
   }) async {
@@ -752,4 +1433,117 @@ class DataProvider extends ChangeNotifier {
       return false;
     }
   }
+
+  // ==================== 11. Home Page Parity Helpers ====================
+  List<TaskModel> get todayTasks {
+    final nowStr = DateTime.now().toIso8601String().substring(0, 10);
+    final filtered = _tasks.where((t) => t.date == null || t.date == nowStr || t.date!.isEmpty).toList();
+    return filtered.isNotEmpty ? filtered : _tasks.take(4).toList();
+  }
+
+  Future<void> addQuickTask(String title, {String? time}) async {
+    if (title.trim().isEmpty) return;
+    final todayStr = DateTime.now().toIso8601String().substring(0, 10);
+    await addTask(title.trim(), date: todayStr, time: time);
+  }
+
+  int get computedStreak {
+    if (_entries.isEmpty) return _overview['streak'] ?? 1;
+    final Set<String> days = {};
+    for (final e in _entries) {
+      if (e.createdAt.length >= 10) {
+        days.add(e.createdAt.substring(0, 10));
+      }
+    }
+    var d = DateTime.now();
+    var streak = 0;
+    for (int i = 0; i < 365; i++) {
+      final iso = d.toIso8601String().substring(0, 10);
+      if (days.contains(iso)) {
+        streak++;
+        d = d.subtract(const Duration(days: 1));
+      } else if (streak == 0 && iso == DateTime.now().toIso8601String().substring(0, 10)) {
+        d = d.subtract(const Duration(days: 1));
+      } else {
+        break;
+      }
+    }
+    return streak > 0 ? streak : (_overview['streak'] ?? 1);
+  }
+
+  List<FeedActivityItem> get recentActivities {
+    final List<FeedActivityItem> list = [];
+
+    for (final e in _entries.take(8)) {
+      final dt = DateTime.tryParse(e.createdAt) ?? DateTime.now();
+      list.add(FeedActivityItem(
+        id: 'journal_${e.id}',
+        text: e.text,
+        time: e.createdAt,
+        domain: 'journal',
+        chipText: '📝 يوميات',
+        dateTime: dt,
+      ));
+    }
+
+    for (final h in _healthItems.take(8)) {
+      final dt = DateTime.tryParse(h.date) ?? DateTime.now();
+      list.add(FeedActivityItem(
+        id: 'health_${h.id}',
+        text: h.title,
+        time: '${h.date} ${h.time ?? ""}'.trim(),
+        domain: 'health',
+        chipText: '🩺 ${h.category}',
+        dateTime: dt,
+      ));
+    }
+
+    for (final f in _finances.take(8)) {
+      final dt = DateTime.tryParse(f.date) ?? DateTime.now();
+      final sign = f.isExpense ? '➖' : '➕';
+      list.add(FeedActivityItem(
+        id: 'finance_${f.id}',
+        text: f.note ?? f.category,
+        time: f.date,
+        domain: 'finances',
+        chipText: '$sign ${f.amount.toStringAsFixed(0)} ${f.currency ?? "د.ج"} · ${f.category}',
+        dateTime: dt,
+      ));
+    }
+
+    for (final t in _tasks.take(8)) {
+      final dt = (t.date != null ? DateTime.tryParse(t.date!) : null) ?? DateTime.now();
+      list.add(FeedActivityItem(
+        id: 'task_${t.id}',
+        text: t.title,
+        time: t.date ?? '',
+        domain: 'goals',
+        chipText: t.time != null ? '📅 ${t.date ?? ""} ⏰ ${t.time}' : '📅 ${t.date ?? "مهمة"}',
+        dateTime: dt,
+      ));
+    }
+
+    list.sort((a, b) => b.dateTime.compareTo(a.dateTime));
+    return list.take(10).toList();
+  }
+}
+
+class FeedActivityItem {
+  final String id;
+  final String text;
+  final String time;
+  final String domain; // 'journal', 'health', 'finances', 'goals', 'habits'
+  final String chipText;
+  final String? chipSecondary;
+  final DateTime dateTime;
+
+  FeedActivityItem({
+    required this.id,
+    required this.text,
+    required this.time,
+    required this.domain,
+    required this.chipText,
+    this.chipSecondary,
+    required this.dateTime,
+  });
 }

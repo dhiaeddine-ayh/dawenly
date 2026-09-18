@@ -32,15 +32,23 @@ class TaskModel {
   bool get isCompleted => done;
   String? get dueDate => date;
 
-  TaskModel copyWith({bool? done}) {
+  TaskModel copyWith({
+    int? id,
+    String? title,
+    String? date,
+    String? time,
+    bool? done,
+    String? note,
+    String? resources,
+  }) {
     return TaskModel(
-      id: id,
-      title: title,
-      date: date,
-      time: time,
+      id: id ?? this.id,
+      title: title ?? this.title,
+      date: date ?? this.date,
+      time: time ?? this.time,
       done: done ?? this.done,
-      note: note,
-      resources: resources,
+      note: note ?? this.note,
+      resources: resources ?? this.resources,
     );
   }
 

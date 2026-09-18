@@ -28,7 +28,9 @@ class FinanceItemModel {
       note: json['note']?.toString(),
       type: rawType == 'income' ? 'income' : 'expense',
       date: json['date']?.toString() ?? json['entry_date']?.toString() ?? DateTime.now().toIso8601String().substring(0, 10),
-      currency: json['currency']?.toString() ?? 'EGP',
+      currency: (json['currency'] == 'EGP' || json['currency'] == 'جنيه')
+          ? 'DZD'
+          : (json['currency']?.toString() ?? 'DZD'),
     );
   }
 

@@ -20,6 +20,7 @@ import 'tabs/finances_tab.dart';
 import 'tabs/tasks_tab.dart';
 import 'tabs/dafter_tab.dart';
 import 'tabs/assets_tab.dart';
+import 'tabs/about_tab.dart';
 import 'tabs/settings_tab.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -197,16 +198,7 @@ class _HomeScreenState extends State<HomeScreen> {
       case DwTab.chats:
         return const ChatScreen();
       case DwTab.about:
-        return const Center(
-          child: Padding(
-            padding: EdgeInsets.all(24.0),
-            child: Text(
-              '🧠 دوّنلي يعرف عنك\nجاري تهيئته.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 16, color: AppColors.inkMuted),
-            ),
-          ),
-        );
+        return const AboutTab();
       case DwTab.settings:
         return const SettingsTab();
     }
@@ -262,7 +254,18 @@ class _HomeScreenState extends State<HomeScreen> {
 
             // الأزرار العائمة مع الهالات الناعمة المطابقة للقطة الشاشة
             DaftarFabs(
-              onVoicePressed: () => VoiceModal.show(context),
+              onVoicePressed: () async {
+                final dataProvider = context.read<DataProvider>();
+                final result = await VoiceModal.show(context, transcribeOnly: true);
+                if (!mounted) return;
+                final text = result?['transcript']?.toString() ?? result?['clean_text']?.toString();
+                if (text != null && text.trim().isNotEmpty) {
+                  if (_currentTab != DwTab.overview) {
+                    setState(() => _currentTab = DwTab.overview);
+                  }
+                  dataProvider.appendVoiceTranscriptToComposer(text);
+                }
+              },
               onToolsPressed: () {
                 Navigator.push(
                   context,

@@ -5,6 +5,7 @@ import 'package:dawenly_app/models/finance_item.dart';
 import 'package:dawenly_app/models/goal_item.dart';
 import 'package:dawenly_app/models/asset_item.dart';
 import 'package:dawenly_app/models/health_item.dart';
+import 'package:dawenly_app/models/metric_item.dart';
 
 void main() {
   group('Dawenli Models Parity Tests', () {
@@ -69,10 +70,55 @@ void main() {
         'current': 3,
         'target': 5,
         'unit': 'أجزاء',
+        'deadline': '2026-12-31',
+        'resources': 'مصحف المدينة ورابط التفسير',
       });
 
       expect(goal.progress, 60);
       expect(goal.isCompleted, false);
+      expect(goal.targetDate, '2026-12-31');
+      expect(goal.resources, 'مصحف المدينة ورابط التفسير');
+
+      final logEntry = GoalLogEntryModel.fromJson({
+        'id': 1,
+        'created_at': '2026-09-15',
+        'goal_id': 401,
+        'delta': 1.0,
+        'current_after': 3.0,
+        'note': 'حفظ جزء عم',
+      });
+      expect(logEntry.delta, 1.0);
+      expect(logEntry.currentAfter, 3.0);
+      expect(logEntry.note, 'حفظ جزء عم');
+    });
+
+    test('MetricItemModel and MetricStats parse correctly', () {
+      final metric = MetricItemModel.fromJson({
+        'id': 701,
+        'title': 'ساعات العمل',
+        'unit': 'ساعة',
+        'emoji': '💻',
+        'daily_target': 8.0,
+        'stats': {
+          'today': 6.0,
+          'week_total': 42.0,
+          'week_avg': 6.0,
+          'month_total': 120.0,
+          'last7': [
+            {'entry_date': '2026-09-15', 'value': 6.0}
+          ],
+          'spark_days': ['2026-09-15'],
+        },
+      });
+
+      expect(metric.id, 701);
+      expect(metric.title, 'ساعات العمل');
+      expect(metric.emoji, '💻');
+      expect(metric.dailyTarget, 8.0);
+      expect(metric.stats.today, 6.0);
+      expect(metric.stats.weekTotal, 42.0);
+      expect(metric.stats.last7.length, 1);
+      expect(metric.stats.last7.first.value, 6.0);
     });
 
     test('AssetItemModel calculates gold and foreign cash value in EGP', () {

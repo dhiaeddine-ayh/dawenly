@@ -3,83 +3,190 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../core/api_client.dart';
 import '../models/chat_message.dart';
+import '../models/chat_session.dart';
 import '../services/local_storage_service.dart';
 import '../services/direct_ai_service.dart';
+import 'data_provider.dart';
 
 class ChatProvider extends ChangeNotifier {
   final ApiClient _api = ApiClient();
   final LocalStorageService _storage = LocalStorageService();
-  final List<ChatMessageModel> _messages = [];
+  final DirectAiService _directAi = DirectAiService();
+
+  List<ChatSession> _sessions = [];
+  String? _currentSessionId;
   bool _isSending = false;
 
-  List<ChatMessageModel> get messages => _messages;
+  List<ChatSession> get sessions => _sessions;
+  String? get currentSessionId => _currentSessionId;
   bool get isSending => _isSending;
+
+  ChatSession get currentSession {
+    if (_sessions.isEmpty) {
+      final initial = ChatSession.create();
+      _sessions.add(initial);
+      _currentSessionId = initial.id;
+      return initial;
+    }
+    final found = _sessions.firstWhere(
+      (s) => s.id == _currentSessionId,
+      orElse: () => _sessions.first,
+    );
+    _currentSessionId = found.id;
+    return found;
+  }
+
+  List<ChatMessageModel> get messages => currentSession.messages;
 
   Future<void> loadHistory() async {
     try {
-      final res = await _api.get('/api/ask/history');
-      if (res.statusCode == 200) {
-        final list = jsonDecode(res.body) as List;
-        if (list.isNotEmpty) {
-          _messages.clear();
-          for (final item in list) {
-            final role = item['role']?.toString();
-            final content = item['content']?.toString() ?? '';
-            if (content.isNotEmpty) {
-              _messages.add(ChatMessageModel(
-                id: (item['id']?.toString()) ?? DateTime.now().millisecondsSinceEpoch.toString(),
-                text: content,
-                isUser: role == 'user',
+      final data = await _storage.loadData();
+      final rawSessions = (data['chat_sessions'] ?? []) as List;
+
+      if (rawSessions.isNotEmpty) {
+        _sessions = rawSessions
+            .map((s) => ChatSession.fromJson(s as Map<String, dynamic>))
+            .toList();
+      } else {
+        // Migration from legacy flat chat list if present
+        final legacyChat = (data['chat'] ?? []) as List;
+        final initial = ChatSession.create(title: 'المحادثة الأولى');
+        if (legacyChat.isNotEmpty) {
+          initial.messages.clear();
+          for (final item in legacyChat) {
+            final text = item['text']?.toString() ?? '';
+            if (text.isNotEmpty) {
+              initial.messages.add(ChatMessageModel(
+                id: item['id']?.toString() ?? DateTime.now().millisecondsSinceEpoch.toString(),
+                text: text,
+                isUser: item['is_user'] == true,
                 timestamp: DateTime.tryParse(item['created_at']?.toString() ?? '') ?? DateTime.now(),
               ));
             }
           }
-          if (_messages.isNotEmpty) {
-            notifyListeners();
-            return;
-          }
         }
-      }
-    } catch (_) {}
-
-    // استرجاع التاريخ المحلي عند انقطاع الاتصال
-    try {
-      final data = await _storage.loadData();
-      final list = (data['chat'] ?? []) as List;
-      _messages.clear();
-
-      for (final item in list) {
-        final text = item['text']?.toString() ?? '';
-        if (text.isNotEmpty) {
-          _messages.add(ChatMessageModel(
-            id: item['id']?.toString() ?? DateTime.now().millisecondsSinceEpoch.toString(),
-            text: text,
-            isUser: item['is_user'] == true,
-            timestamp: DateTime.tryParse(item['created_at']?.toString() ?? '') ?? DateTime.now(),
-          ));
-        }
+        _sessions = [initial];
       }
 
-      if (_messages.isEmpty) {
-        _messages.add(ChatMessageModel.fromAi(
-          'أهلاً بك في دوّنلي! أنا مساعدك الشخصي الذكي، جاهز دائماً لمساعدتك في تنظيم يومك، تتبع عاداتك، والإجابة عن أي تساؤل من واقع دفترك 🌟',
-        ));
+      if (_sessions.isEmpty) {
+        _sessions.add(ChatSession.create());
+      }
+
+      _currentSessionId = _sessions.first.id;
+      notifyListeners();
+    } catch (_) {
+      if (_sessions.isEmpty) {
+        _sessions.add(ChatSession.create());
+        _currentSessionId = _sessions.first.id;
       }
       notifyListeners();
-    } catch (_) {}
+    }
   }
 
-  Future<void> sendMessage(String text, {String scope = 'all', bool fast = false}) async {
+  void createNewSession() {
+    final newSession = ChatSession.create();
+    _sessions.insert(0, newSession);
+    _currentSessionId = newSession.id;
+    notifyListeners();
+    _persistChatHistory();
+  }
+
+  void selectSession(String sessionId) {
+    if (_sessions.any((s) => s.id == sessionId)) {
+      _currentSessionId = sessionId;
+      notifyListeners();
+    }
+  }
+
+  void deleteSession(String sessionId) {
+    _sessions.removeWhere((s) => s.id == sessionId);
+    if (_sessions.isEmpty) {
+      final fresh = ChatSession.create();
+      _sessions.add(fresh);
+      _currentSessionId = fresh.id;
+    } else if (_currentSessionId == sessionId) {
+      _currentSessionId = _sessions.first.id;
+    }
+    notifyListeners();
+    _persistChatHistory();
+  }
+
+  void renameSession(String sessionId, String newTitle) {
+    final idx = _sessions.indexWhere((s) => s.id == sessionId);
+    if (idx != -1 && newTitle.trim().isNotEmpty) {
+      _sessions[idx].title = newTitle.trim();
+      notifyListeners();
+      _persistChatHistory();
+    }
+  }
+
+  Future<void> sendMessage(String text, {
+    DataProvider? dataProvider,
+    String scope = 'all',
+    bool fast = false,
+  }) async {
     final query = text.trim();
     if (query.isEmpty) return;
 
+    final session = currentSession;
     final userMsg = ChatMessageModel.fromUser(query);
-    _messages.add(userMsg);
+    session.messages.add(userMsg);
+    session.updatedAt = DateTime.now();
+
+    // Automatically name session if it's new
+    if (session.title == 'محادثة جديدة' || session.title == 'المحادثة الأولى') {
+      session.title = query.length > 25 ? '${query.substring(0, 25)}…' : query;
+    }
+
     _isSending = true;
     notifyListeners();
 
+    // 1. Direct AI Agent processing with user context and actions execution
     try {
-      final payload = _messages
+      await _directAi.init();
+      if (_directAi.isConfigured) {
+        final userContext = dataProvider?.buildFullAiContext() ?? '';
+        final chatHistory = session.messages
+            .where((m) => m.text.isNotEmpty)
+            .map((m) => {
+                  'role': m.isUser ? 'user' : 'assistant',
+                  'content': m.text,
+                })
+            .toList();
+
+        final result = await _directAi.chatWithActions(
+          messages: chatHistory,
+          userContext: userContext,
+        );
+
+        if (result != null) {
+          final reply = result['reply']?.toString() ?? 'تمام، تم استيعاب كلامك ✨';
+          List<String>? receipts;
+
+          // Execute extracted actions in DataProvider if available
+          if (dataProvider != null) {
+            final execRes = await dataProvider.executeAgentActions(result, defaultText: query);
+            final r = execRes['receipts'] as List?;
+            if (r != null && r.isNotEmpty) {
+              receipts = r.map((e) => e.toString()).toList();
+            }
+          }
+
+          session.messages.add(ChatMessageModel.fromAi(reply, receipts: receipts));
+          session.updatedAt = DateTime.now();
+          _isSending = false;
+          notifyListeners();
+          await _persistChatHistory();
+          return;
+        }
+      }
+    } catch (e) {
+      debugPrint('Direct AI chatWithActions error: $e');
+    }
+
+    // 2. Fallback to API endpoint if available
+    try {
+      final payload = session.messages
           .where((m) => m.text.isNotEmpty)
           .map((m) => {
                 'role': m.isUser ? 'user' : 'assistant',
@@ -97,92 +204,58 @@ class ChatProvider extends ChangeNotifier {
         final data = jsonDecode(res.body) as Map<String, dynamic>;
         final reply = data['reply']?.toString() ?? '';
         if (reply.isNotEmpty) {
-          _messages.add(ChatMessageModel.fromAi(reply));
+          session.messages.add(ChatMessageModel.fromAi(reply));
+          session.updatedAt = DateTime.now();
           _isSending = false;
           notifyListeners();
           await _persistChatHistory();
           return;
         }
       }
-    } catch (e) {
-      debugPrint('Chat API error: $e');
+    } catch (apiErr) {
+      debugPrint('Chat API fallback error: $apiErr');
     }
 
-    // إذا تعذر الوصول لخادم Node.js، نستخدم مزود الذكاء المباشر الذي ضبطه المستخدم (مثل helpcoder / gpt-5)
-    try {
-      final direct = DirectAiService();
-      if (direct.isConfigured) {
-        final messagesList = _messages
-            .where((m) => m.text.isNotEmpty)
-            .map((m) => {
-                  'role': m.isUser ? 'user' : 'assistant',
-                  'content': m.text,
-                })
-            .toList();
-
-        final reply = await direct.chat(
-          messages: messagesList,
-          systemPrompt: 'أنت دوّنلي، المساعد الشخصي الذكي لتنظيم اليوميات والعادات والمهام. أجب بلباقة ولطف واختصار باللغة العربية.',
-        );
-
-        if (reply != null && reply.isNotEmpty) {
-          _messages.add(ChatMessageModel.fromAi(reply));
-          _isSending = false;
-          notifyListeners();
-          await _persistChatHistory();
-          return;
-        }
-      }
-    } catch (directErr) {
-      debugPrint('Direct AI fallback error: $directErr');
-    }
-
-    // بديل ذكي محلي في حالة عدم توفر مفتاح أو شبكة
-    await Future.delayed(const Duration(milliseconds: 500));
-    final fallback = _generateLocalAiReply(query);
-    _messages.add(ChatMessageModel.fromAi(fallback));
+    // 3. Smart local offline fallback
+    await Future.delayed(const Duration(milliseconds: 400));
+    final fallback = _generateLocalAiReply(query, dataProvider);
+    session.messages.add(ChatMessageModel.fromAi(fallback));
+    session.updatedAt = DateTime.now();
     _isSending = false;
     notifyListeners();
 
     await _persistChatHistory();
   }
 
-  Future<void> clearHistory() async {
-    try {
-      await _api.delete('/api/ask/history');
-    } catch (_) {}
-    _messages.clear();
-    _messages.add(ChatMessageModel.fromAi(
-      'تم مسح المحادثة السابقة بنجاح. كيف يمكنني مساعدتك الآن؟ ✨',
+  Future<void> clearCurrentSession() async {
+    final session = currentSession;
+    session.messages.clear();
+    session.messages.add(ChatMessageModel.fromAi(
+      'تم مسح هذه المحادثة بنجاح. كيف يمكنني مساعدتك الآن؟ ✨',
     ));
     notifyListeners();
     await _persistChatHistory();
   }
 
-  void addDirectAiMessage(String text) {
-    _messages.add(ChatMessageModel.fromAi(text));
-    notifyListeners();
-    _persistChatHistory();
-  }
-
   Future<void> _persistChatHistory() async {
     try {
       final data = await _storage.loadData();
-      data['chat'] = _messages.map((m) => {
-        'id': m.id,
-        'text': m.text,
-        'is_user': m.isUser,
-        'created_at': m.timestamp.toIso8601String(),
-      }).toList();
+      data['chat_sessions'] = _sessions.map((s) => s.toJson()).toList();
+      data['chat'] = currentSession.messages.map((m) => m.toJson()).toList();
       await _storage.saveData(data);
     } catch (_) {}
   }
 
-  String _generateLocalAiReply(String query) {
+  String _generateLocalAiReply(String query, DataProvider? dataProvider) {
     final q = query.toLowerCase();
+    final name = dataProvider?.userName ?? 'صديقي';
 
     if (q.contains('مرحبا') || q.contains('أهلا') || q.contains('سلام') || q.contains('مساء') || q.contains('صباح')) {
-      return 'أهلاً وسهلاً بك! كيف يمكنني مساعدتك في تنظيم يومك ومتابعة إنجازاتك اليوم؟ 😊';
+      return 'أهلاً وسهلاً يا $name! كيف يمكنني مساعدتك في تنظيم يومك ومتابعة إنجازاتك اليوم؟ 😊';
+    }
+
+    if (q.contains('اسم') || q.contains('اسمي')) {
+      return 'أهلاً بك يا $name! أنا متذكر اسمك وكل بياناتك المسجلة في دوّنلي 🌟';
     }
 
     if (q.contains('عادة') || q.contains('عادات') || q.contains('التزام') || q.contains('روتين')) {
@@ -201,12 +274,8 @@ class ChatProvider extends ChangeNotifier {
       return 'صحتك وراحتك النفسية هي محرك كل إنتاجية! احرص على:\n- شرب كوب ماء كل ساعة.\n- المشي وتغيير وضعية الجلوس.\n- النوم من 7 إلى 8 ساعات يومياً.\n\nيمكنك تسجيل حالتك ومزاجك اليومي في تبويب **الصحة** 🩺';
     }
 
-    if (q.contains('هدف') || q.contains('أهداف') || q.contains('حلم') || q.contains('خطة')) {
-      return 'الأهداف الواضحة المحددة بوقت تزيد نسبة تحقيقها بـ 80%! حدد موعداً نهائياً لكل هدف وقسمه إلى محطات شهرية، وتابع مؤشر تقدمك في تبويب **الأهداف** 🎯';
-    }
-
     if (q.contains('شكرا') || q.contains('تسلم') || q.contains('يعطيك')) {
-      return 'العفو، دائماً في خدمتك! أنا هنا لمساعدتك في أي وقت لتحقيق أفضل ما لديك ✨';
+      return 'العفو، دائماً في خدمتك يا $name! أنا هنا لمساعدتك في أي وقت لتحقيق أفضل ما لديك ✨';
     }
 
     return 'سؤال ممتاز! لتطبيق ذلك في يومك، دوّن أفكارك وخطواتك القادمة أولاً بأول. تذكر أن التغيير الحقيقي يبدأ بالتدوين المنتظم والمراجعة اليومية. هل ترغب في إضافة مهمة أو فكرة جديدة في دفترك الآن؟ 💡';

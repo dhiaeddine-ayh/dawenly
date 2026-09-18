@@ -29,6 +29,26 @@ class UserModel {
     );
   }
 
+  UserModel copyWith({
+    int? id,
+    String? email,
+    String? name,
+    String? avatar,
+    int? streak,
+    bool? isOwner,
+    String? today,
+  }) {
+    return UserModel(
+      id: id ?? this.id,
+      email: email ?? this.email,
+      name: name ?? this.name,
+      avatar: avatar ?? this.avatar,
+      streak: streak ?? this.streak,
+      isOwner: isOwner ?? this.isOwner,
+      today: today ?? this.today,
+    );
+  }
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'email': email,

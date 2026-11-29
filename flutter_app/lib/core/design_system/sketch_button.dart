@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../constants.dart';
+import 'dynamic_animations.dart';
 
 enum SketchButtonType {
   primary,
@@ -8,6 +9,8 @@ enum SketchButtonType {
   ghost,
 }
 
+/// زر تفاعلي ديناميكي (Dynamic Pill Button)
+/// مستوحى من أزرار "Optimize with AI" و "View E-Ticket" في التصميم الحديث
 class SketchButton extends StatelessWidget {
   final String text;
   final Widget? icon;
@@ -15,6 +18,7 @@ class SketchButton extends StatelessWidget {
   final SketchButtonType type;
   final bool isSmall;
   final bool isLoading;
+  final BorderRadius? borderRadius;
 
   const SketchButton({
     super.key,
@@ -24,6 +28,7 @@ class SketchButton extends StatelessWidget {
     this.type = SketchButtonType.primary,
     this.isSmall = false,
     this.isLoading = false,
+    this.borderRadius,
   });
 
   const SketchButton.primary({
@@ -33,6 +38,7 @@ class SketchButton extends StatelessWidget {
     this.onPressed,
     this.isSmall = false,
     this.isLoading = false,
+    this.borderRadius,
   }) : type = SketchButtonType.primary;
 
   const SketchButton.secondary({
@@ -42,6 +48,7 @@ class SketchButton extends StatelessWidget {
     this.onPressed,
     this.isSmall = false,
     this.isLoading = false,
+    this.borderRadius,
   }) : type = SketchButtonType.secondary;
 
   const SketchButton.ghost({
@@ -51,99 +58,122 @@ class SketchButton extends StatelessWidget {
     this.onPressed,
     this.isSmall = false,
     this.isLoading = false,
+    this.borderRadius,
   }) : type = SketchButtonType.ghost;
 
   @override
   Widget build(BuildContext context) {
-    Color bg;
+    Gradient? gradient;
     Color fg;
     Border? border;
     List<BoxShadow> shadows = [];
 
     switch (type) {
       case SketchButtonType.primary:
-        bg = AppColors.brand;
-        fg = AppColors.onAccent;
-        border = Border.all(color: AppColors.brandDeep, width: 2.0);
+        gradient = const LinearGradient(
+          colors: [Color(0xFF6E28E0), Color(0xFF4A149E)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        );
+        fg = Colors.white;
+        border = Border.all(
+          color: const Color(0xFFFFC42E).withOpacity(0.4),
+          width: 1.2,
+        );
         shadows = const [
           BoxShadow(
-            color: Color(0x1434302A),
+            color: Color(0x384A149E),
             blurRadius: 16,
-            offset: Offset(0, 4),
+            offset: Offset(0, 6),
           ),
-        ];
-        break;
-      case SketchButtonType.secondary:
-        bg = AppColors.surfaceCard;
-        fg = AppColors.ink;
-        border = Border.all(color: AppColors.ink, width: 2.0);
-        shadows = const [
           BoxShadow(
-            color: Color(0x0F34302A),
+            color: Color(0x18FFC42E),
             blurRadius: 8,
             offset: Offset(0, 2),
           ),
         ];
         break;
+      case SketchButtonType.secondary:
+        gradient = const LinearGradient(
+          colors: [Colors.white, Color(0xFFFAF6FE)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        );
+        fg = const Color(0xFF4A149E);
+        border = Border.all(
+          color: const Color(0xFFDCCBF7),
+          width: 1.2,
+        );
+        shadows = const [
+          BoxShadow(
+            color: Color(0x104A149E),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ];
+        break;
       case SketchButtonType.ghost:
-        bg = Colors.transparent;
-        fg = AppColors.brandDeep;
+        gradient = null;
+        fg = const Color(0xFF6E28E0);
         border = null;
         shadows = [];
         break;
     }
 
-    final verticalPadding = isSmall ? 8.0 : 12.0;
-    final horizontalPadding = isSmall ? 14.0 : 20.0;
-    final fontSize = isSmall ? 13.0 : 15.5;
+    final verticalPadding = isSmall ? 9.0 : 13.0;
+    final horizontalPadding = isSmall ? 16.0 : 24.0;
+    final fontSize = isSmall ? 13.0 : 15.0;
+    final radius = borderRadius ?? BorderRadius.circular(AppRadii.pill);
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: isLoading ? null : onPressed,
-        borderRadius: BorderRadius.circular(18),
-        child: Ink(
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(18),
-            border: border,
-            boxShadow: shadows,
-          ),
-          padding: EdgeInsets.symmetric(
-            horizontal: horizontalPadding,
-            vertical: verticalPadding,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              if (isLoading) ...[
-                SizedBox(
-                  width: fontSize,
-                  height: fontSize,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(fg),
-                  ),
-                ),
-                const SizedBox(width: 8),
-              ] else if (icon != null) ...[
-                icon!,
-                const SizedBox(width: 8),
-              ],
-              Text(
-                text,
-                style: GoogleFonts.tajawal(
-                  fontSize: fontSize,
-                  fontWeight: FontWeight.w700,
-                  color: fg,
-                  height: 1.1,
-                ),
-              ),
-            ],
-          ),
-        ),
+    Widget buttonContent = Container(
+      decoration: BoxDecoration(
+        color: gradient == null && type == SketchButtonType.ghost ? Colors.transparent : null,
+        gradient: gradient,
+        borderRadius: radius,
+        border: border,
+        boxShadow: shadows,
       ),
+      padding: EdgeInsets.symmetric(
+        horizontal: horizontalPadding,
+        vertical: verticalPadding,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (isLoading) ...[
+            SizedBox(
+              width: fontSize,
+              height: fontSize,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation<Color>(fg),
+              ),
+            ),
+            const SizedBox(width: 8),
+          ] else if (icon != null) ...[
+            icon!,
+            const SizedBox(width: 8),
+          ],
+          Text(
+            text,
+            style: GoogleFonts.tajawal(
+              fontSize: fontSize,
+              fontWeight: FontWeight.w700,
+              color: fg,
+              height: 1.1,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    return DynamicPressable(
+      onTap: isLoading ? null : onPressed,
+      pressedScale: 0.95,
+      child: buttonContent,
     );
   }
 }
+
+typedef DynamicButton = SketchButton;

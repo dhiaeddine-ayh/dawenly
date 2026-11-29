@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import '../constants.dart';
+import 'dynamic_animations.dart';
 
-/// بطاقة سكتش مرسومة باليد (Hand-drawn Sketch Card)
-/// تطابق بالضبط فئة .sketch-box في style.css
-/// border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
-/// border: 2px solid #34302A;
+/// بطاقة كلايمورفيكية عصرية (Claymorphic Modern Card)
+/// تتميز بنعومة فائقة، تدرجات باستيل وظلال مزدوجة متناسقة مع هوية دوّنلي
 class SketchCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
@@ -12,8 +11,24 @@ class SketchCard extends StatelessWidget {
   final Color backgroundColor;
   final Color borderColor;
   final double borderWidth;
+  final BorderRadius? borderRadius;
+  final List<BoxShadow>? shadows;
   final bool isAlt;
   final VoidCallback? onTap;
+
+  static const List<BoxShadow> defaultClayShadows = [
+    BoxShadow(
+      color: Color(0x144B1D82),
+      blurRadius: 18,
+      offset: Offset(0, 8),
+      spreadRadius: -2,
+    ),
+    BoxShadow(
+      color: Color(0x0A4B1D82),
+      blurRadius: 6,
+      offset: Offset(0, 2),
+    ),
+  ];
 
   const SketchCard({
     super.key,
@@ -21,49 +36,49 @@ class SketchCard extends StatelessWidget {
     this.padding,
     this.margin,
     this.backgroundColor = AppColors.surfaceCard,
-    this.borderColor = AppColors.ink,
-    this.borderWidth = 2.0,
+    this.borderColor = const Color(0xFFEFE8FB),
+    this.borderWidth = 1.2,
+    this.borderRadius,
+    this.shadows,
     this.isAlt = false,
     this.onTap,
   });
 
-  BorderRadius get _sketchRadius {
-    if (isAlt) {
-      // radius-sketch-2: 15px 225px 15px 255px / 255px 15px 225px 15px;
-      return const BorderRadius.only(
-        topLeft: Radius.elliptical(15, 255),
-        topRight: Radius.elliptical(225, 15),
-        bottomRight: Radius.elliptical(15, 225),
-        bottomLeft: Radius.elliptical(255, 15),
-      );
-    }
-    // radius-sketch: 255px 15px 225px 15px / 15px 225px 15px 255px;
-    return const BorderRadius.only(
-      topLeft: Radius.elliptical(255, 15),
-      topRight: Radius.elliptical(15, 225),
-      bottomRight: Radius.elliptical(225, 15),
-      bottomLeft: Radius.elliptical(15, 255),
-    );
+  BorderRadius get _effectiveRadius {
+    if (borderRadius != null) return borderRadius!;
+    return BorderRadius.circular(isAlt ? 26 : 22);
   }
 
   @override
   Widget build(BuildContext context) {
+    final effectiveShadows = shadows ?? defaultClayShadows;
+    final radius = _effectiveRadius;
+
+    final isDefaultBg = backgroundColor == AppColors.surfaceCard;
+
     Widget card = Container(
       margin: margin,
       decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: _sketchRadius,
-        border: Border.all(color: borderColor, width: borderWidth),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x1434302A),
-            blurRadius: 16,
-            offset: Offset(0, 4),
-          ),
-        ],
+        color: isDefaultBg ? null : backgroundColor,
+        gradient: isDefaultBg
+            ? const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFFFFFFFF),
+                  Color(0xFFFBF8FE),
+                ],
+              )
+            : null,
+        borderRadius: radius,
+        border: Border.all(
+          color: borderColor,
+          width: borderWidth,
+        ),
+        boxShadow: effectiveShadows,
       ),
       child: ClipRRect(
-        borderRadius: _sketchRadius,
+        borderRadius: radius,
         child: Padding(
           padding: padding ?? const EdgeInsets.all(16.0),
           child: child,
@@ -72,8 +87,9 @@ class SketchCard extends StatelessWidget {
     );
 
     if (onTap != null) {
-      return GestureDetector(
+      return DynamicPressable(
         onTap: onTap,
+        pressedScale: 0.97,
         child: card,
       );
     }
@@ -81,3 +97,6 @@ class SketchCard extends StatelessWidget {
     return card;
   }
 }
+
+/// Alias for new code
+typedef DynamicCard = SketchCard;

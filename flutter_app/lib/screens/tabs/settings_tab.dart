@@ -1,12 +1,14 @@
 import 'dart:convert';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/constants.dart';
 import '../../core/design_system/sketch_button.dart';
 import '../../core/design_system/sketch_card.dart';
+import '../../core/design_system/dynamic_animations.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/data_provider.dart';
 
@@ -479,7 +481,7 @@ class _SettingsTabState extends State<SettingsTab> {
               const SizedBox(height: 6),
               Text(
                 'الضبط والتهيئة',
-                style: GoogleFonts.lemonada(
+                style: GoogleFonts.cairo(
                   fontSize: 22,
                   fontWeight: FontWeight.w700,
                   color: AppColors.ink,
@@ -526,7 +528,7 @@ class _SettingsTabState extends State<SettingsTab> {
                               alignment: Alignment.center,
                               child: Text(
                                 avatarLetter,
-                                style: GoogleFonts.lemonada(
+                                style: GoogleFonts.cairo(
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
                                   color: AppColors.brandDeep,
@@ -590,6 +592,192 @@ class _SettingsTabState extends State<SettingsTab> {
 
           const SizedBox(height: 16),
 
+          // كارت اختيار خلفية كارت النصيحة اليومية (Quote Card Background)
+          Consumer<DataProvider>(
+            builder: (context, data, _) {
+              final currentBg = data.quoteBackground;
+              final presets = [
+                {
+                  'id': 'sunset',
+                  'title': 'شفق الغروب',
+                  'subtitle': 'جبال مع شمس الغروب الدافئة',
+                  'asset': 'assets/illustrations/quote_bg_sunset.png',
+                },
+                {
+                  'id': 'night',
+                  'title': 'ليلة مرصعة بالنجوم',
+                  'subtitle': 'هلال وقمر مع نجوم براقة',
+                  'asset': 'assets/illustrations/quote_bg_night.png',
+                },
+                {
+                  'id': 'aurora',
+                  'title': 'أضواء الشفق القطبي',
+                  'subtitle': 'أمواج أورورا خضراء خلابة',
+                  'asset': 'assets/illustrations/quote_bg_aurora.png',
+                },
+              ];
+
+              return SketchCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Text('🌄', style: TextStyle(fontSize: 20)),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'خلفية بطاقة النصيحة والتحفيز',
+                                style: GoogleFonts.cairo(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                  color: AppColors.ink,
+                                ),
+                              ),
+                              Text(
+                                'اختر مظهر المنظر الطبيعي مع التعتيم المتدرج الذكي',
+                                style: GoogleFonts.tajawal(
+                                  fontSize: 12,
+                                  color: AppColors.inkMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Column(
+                      children: presets.map((p) {
+                        final isSelected = currentBg == p['id'];
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: DynamicPressable(
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              data.setQuoteBackground(p['id']!);
+                            },
+                            pressedScale: 0.98,
+                            child: Container(
+                              height: 60,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: isSelected
+                                      ? const Color(0xFFFFB800)
+                                      : const Color(0xFFEADBFC),
+                                  width: isSelected ? 2.0 : 1.0,
+                                ),
+                                boxShadow: isSelected
+                                    ? const [
+                                        BoxShadow(
+                                          color: Color(0x356A26CD),
+                                          blurRadius: 10,
+                                          offset: Offset(0, 3),
+                                        ),
+                                      ]
+                                    : null,
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(14),
+                                child: Stack(
+                                  children: [
+                                    // صورة الخلفية الكاملة
+                                    Positioned.fill(
+                                      child: Image.asset(
+                                        p['asset']!,
+                                        fit: BoxFit.cover,
+                                        alignment: Alignment.centerLeft,
+                                      ),
+                                    ),
+                                    // التعتيم المتدرج
+                                    Positioned.fill(
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          gradient: LinearGradient(
+                                            begin: Alignment.centerLeft,
+                                            end: Alignment.centerRight,
+                                            colors: const [
+                                              Colors.transparent,
+                                              Color(0x601B0B38),
+                                              Color(0xE01B0B38),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    // النصوص وحالة التحديد
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Container(
+                                                width: 22,
+                                                height: 22,
+                                                decoration: BoxDecoration(
+                                                  shape: BoxShape.circle,
+                                                  color: isSelected
+                                                      ? const Color(0xFFFFB800)
+                                                      : Colors.white24,
+                                                  border: Border.all(
+                                                    color: Colors.white,
+                                                    width: 1.5,
+                                                  ),
+                                                ),
+                                                child: isSelected
+                                                    ? const Icon(
+                                                        Icons.check,
+                                                        size: 14,
+                                                        color: Colors.white,
+                                                      )
+                                                    : null,
+                                              ),
+                                              const SizedBox(width: 10),
+                                              Text(
+                                                p['title']!,
+                                                style: GoogleFonts.cairo(
+                                                  fontSize: 13.5,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          Text(
+                                            p['subtitle']!,
+                                            style: GoogleFonts.tajawal(
+                                              fontSize: 11,
+                                              color: Colors.white70,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+
+          const SizedBox(height: 16),
+
           // 2. كارت مزود الذكاء الاصطناعي (AI Provider Settings)
           SketchCard(
             child: Column(
@@ -604,7 +792,7 @@ class _SettingsTabState extends State<SettingsTab> {
                         const SizedBox(width: 8),
                         Text(
                           'مزود الذكاء الاصطناعي',
-                          style: GoogleFonts.lemonada(
+                          style: GoogleFonts.cairo(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
                             color: AppColors.ink,
@@ -896,7 +1084,7 @@ class _SettingsTabState extends State<SettingsTab> {
                         const SizedBox(width: 8),
                         Text(
                           'إعدادات الصوت والنطق (TTS)',
-                          style: GoogleFonts.lemonada(
+                          style: GoogleFonts.cairo(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
                             color: AppColors.ink,
@@ -1150,7 +1338,7 @@ class _SettingsTabState extends State<SettingsTab> {
                     const SizedBox(width: 8),
                     Text(
                       'خادم دوّنلي (Server API)',
-                      style: GoogleFonts.lemonada(
+                      style: GoogleFonts.cairo(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: AppColors.ink,
@@ -1274,7 +1462,7 @@ class _SettingsTabState extends State<SettingsTab> {
                     const SizedBox(width: 8),
                     Text(
                       'نظام دوّنلي ومعلومات النسخة',
-                      style: GoogleFonts.lemonada(
+                      style: GoogleFonts.cairo(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
                         color: AppColors.ink,

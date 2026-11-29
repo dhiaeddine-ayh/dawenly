@@ -138,7 +138,7 @@ class _AssetsTabState extends State<AssetsTab> {
                     const SizedBox(height: 6),
                     Text(
                       'الأصول',
-                      style: GoogleFonts.lemonada(
+                      style: GoogleFonts.cairo(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                         color: AppColors.ink,
@@ -226,7 +226,7 @@ class _AssetsTabState extends State<AssetsTab> {
                 const SizedBox(height: 6),
                 Text(
                   _formatCurrency(total),
-                  style: GoogleFonts.lemonada(
+                  style: GoogleFonts.cairo(
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                     color: AppColors.ink,
@@ -308,7 +308,7 @@ class _AssetsTabState extends State<AssetsTab> {
               children: [
                 Text(
                   'زيد أصل جديد 🪙',
-                  style: GoogleFonts.lemonada(
+                  style: GoogleFonts.cairo(
                     fontSize: 14.5,
                     fontWeight: FontWeight.bold,
                     color: AppColors.ink,
@@ -493,7 +493,7 @@ class _AssetsTabState extends State<AssetsTab> {
             children: [
               Text(
                 'أصولك المسجلة 📋',
-                style: GoogleFonts.lemonada(
+                style: GoogleFonts.cairo(
                   fontSize: 14.5,
                   fontWeight: FontWeight.bold,
                   color: AppColors.ink,
@@ -618,7 +618,7 @@ class _AssetsTabState extends State<AssetsTab> {
             children: [
               Text(
                 '${isLiability ? '−' : ''}${_formatCurrency(valueEgp)}',
-                style: GoogleFonts.lemonada(
+                style: GoogleFonts.cairo(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                   color: isLiability ? Colors.red.shade700 : AppColors.ink,

@@ -31,9 +31,9 @@ class AboutTab extends StatelessWidget {
               bottom: MediaQuery.of(context).viewInsets.bottom + 24,
             ),
             decoration: const BoxDecoration(
-              color: AppColors.paper,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-              border: Border(top: BorderSide(color: AppColors.ink, width: 2.5)),
+              color: AppColors.surfaceCard,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              border: Border(top: BorderSide(color: AppColors.hairline, width: 1.0)),
             ),
             child: SingleChildScrollView(
               child: Column(
@@ -45,7 +45,7 @@ class AboutTab extends StatelessWidget {
                     children: [
                       Text(
                         'إضافة معلومة جديدة للذاكرة 🧠',
-                        style: GoogleFonts.lemonada(
+                        style: GoogleFonts.cairo(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
                           color: AppColors.ink,
@@ -189,14 +189,14 @@ class AboutTab extends StatelessWidget {
       builder: (ctx) => Directionality(
         textDirection: TextDirection.rtl,
         child: AlertDialog(
-          backgroundColor: AppColors.paper,
+          backgroundColor: AppColors.surfaceCard,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: AppColors.ink, width: 2),
+            borderRadius: BorderRadius.circular(24),
+            side: const BorderSide(color: AppColors.hairline, width: 1.0),
           ),
           title: Text(
             title,
-            style: GoogleFonts.lemonada(
+            style: GoogleFonts.cairo(
               fontSize: 15,
               fontWeight: FontWeight.bold,
               color: AppColors.ink,
@@ -257,8 +257,7 @@ class AboutTab extends StatelessWidget {
           backgroundColor: AppColors.brand,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: AppColors.ink, width: 2),
+            borderRadius: BorderRadius.circular(AppRadii.pill),
           ),
           elevation: 3,
           onPressed: () => _showAddFactModal(context),
@@ -313,7 +312,7 @@ class AboutTab extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.brandWash,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.ink, width: 2),
+                border: Border.all(color: AppColors.hairline, width: 1.0),
               ),
               child: const Text('🧠', style: TextStyle(fontSize: 26)),
             ),
@@ -327,7 +326,7 @@ class AboutTab extends StatelessWidget {
                       Flexible(
                         child: Text(
                           'دوّنلي يعرف عنك',
-                          style: GoogleFonts.lemonada(
+                          style: GoogleFonts.cairo(
                             fontSize: 14.5,
                             fontWeight: FontWeight.bold,
                             color: AppColors.ink,
@@ -539,7 +538,7 @@ class AboutTab extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     catMeta.label,
-                    style: GoogleFonts.lemonada(
+                    style: GoogleFonts.cairo(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: AppColors.ink,
@@ -683,14 +682,14 @@ class AboutTab extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.brandWash,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.ink, width: 2),
+                border: Border.all(color: AppColors.hairline, width: 1.0),
               ),
               child: const Text('📝', style: TextStyle(fontSize: 34)),
             ),
             const SizedBox(height: 16),
             Text(
               'لا توجد معلومات مسجلة بعد',
-              style: GoogleFonts.lemonada(
+              style: GoogleFonts.cairo(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
                 color: AppColors.ink,

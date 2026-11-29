@@ -176,9 +176,9 @@ class _FinancesTabState extends State<FinancesTab> {
             bottom: MediaQuery.of(context).viewInsets.bottom + 24,
           ),
           decoration: const BoxDecoration(
-            color: AppColors.paper,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border(top: BorderSide(color: AppColors.ink, width: 2)),
+            color: AppColors.surfaceCard,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border(top: BorderSide(color: AppColors.hairline, width: 1.0)),
           ),
           child: SingleChildScrollView(
             physics: const ClampingScrollPhysics(),
@@ -191,7 +191,7 @@ class _FinancesTabState extends State<FinancesTab> {
                   children: [
                     Text(
                       'تعديل العملية ✏️',
-                      style: GoogleFonts.lemonada(
+                      style: GoogleFonts.cairo(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: AppColors.ink,
@@ -385,9 +385,9 @@ class _FinancesTabState extends State<FinancesTab> {
             bottom: MediaQuery.of(context).viewInsets.bottom + 24,
           ),
           decoration: const BoxDecoration(
-            color: AppColors.paper,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border(top: BorderSide(color: AppColors.ink, width: 2)),
+            color: AppColors.surfaceCard,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border(top: BorderSide(color: AppColors.hairline, width: 1.0)),
           ),
           child: SingleChildScrollView(
             physics: const ClampingScrollPhysics(),
@@ -400,7 +400,7 @@ class _FinancesTabState extends State<FinancesTab> {
                   children: [
                     Text(
                       'عملية جديدة 💰',
-                      style: GoogleFonts.lemonada(
+                      style: GoogleFonts.cairo(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: AppColors.ink,
@@ -739,7 +739,7 @@ class _FinancesTabState extends State<FinancesTab> {
                     const SizedBox(height: 6),
                     Text(
                       'نبتتك راهي تكبر 🌱',
-                      style: GoogleFonts.lemonada(
+                      style: GoogleFonts.cairo(
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
                         color: AppColors.ink,
@@ -813,7 +813,7 @@ class _FinancesTabState extends State<FinancesTab> {
                   children: [
                     Text(
                       '💰 دخلك شهريًا',
-                      style: GoogleFonts.lemonada(
+                      style: GoogleFonts.cairo(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
                         color: AppColors.ink,
@@ -836,7 +836,7 @@ class _FinancesTabState extends State<FinancesTab> {
                   children: [
                     Text(
                       '${_formatAmount(monthIncome.toDouble())} د.ج',
-                      style: GoogleFonts.lemonada(
+                      style: GoogleFonts.cairo(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                         color: AppColors.financesDeep,
@@ -872,7 +872,7 @@ class _FinancesTabState extends State<FinancesTab> {
                     Expanded(
                       child: Text(
                         '🧭 وين راهي تروح الدراهم',
-                        style: GoogleFonts.lemonada(
+                        style: GoogleFonts.cairo(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w700,
                           color: AppColors.ink,
@@ -953,7 +953,7 @@ class _FinancesTabState extends State<FinancesTab> {
                               ),
                               Text(
                                 '${_formatAmount(item.value)} د.ج',
-                                style: GoogleFonts.lemonada(
+                                style: GoogleFonts.cairo(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w800,
                                   color: AppColors.financesDeep,
@@ -994,7 +994,7 @@ class _FinancesTabState extends State<FinancesTab> {
                   children: [
                     Text(
                       'مصاريف الأسبوع',
-                      style: GoogleFonts.lemonada(
+                      style: GoogleFonts.cairo(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
                         color: AppColors.ink,
@@ -1028,7 +1028,7 @@ class _FinancesTabState extends State<FinancesTab> {
                   children: [
                     Text(
                       'على ماذا تُنفق',
-                      style: GoogleFonts.lemonada(
+                      style: GoogleFonts.cairo(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
                         color: AppColors.ink,
@@ -1118,7 +1118,7 @@ class _FinancesTabState extends State<FinancesTab> {
                 const SizedBox(height: 8),
                 Text(
                   'مدّخراتك تنمو 🌱',
-                  style: GoogleFonts.lemonada(
+                  style: GoogleFonts.cairo(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: AppColors.financesDeep,
@@ -1138,7 +1138,7 @@ class _FinancesTabState extends State<FinancesTab> {
               children: [
                 Text(
                   'عملية جديدة',
-                  style: GoogleFonts.lemonada(
+                  style: GoogleFonts.cairo(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w700,
                     color: AppColors.ink,
@@ -1295,7 +1295,7 @@ class _FinancesTabState extends State<FinancesTab> {
                   children: [
                     Text(
                       'كل العمليات',
-                      style: GoogleFonts.lemonada(
+                      style: GoogleFonts.cairo(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
                         color: AppColors.ink,
@@ -1528,7 +1528,7 @@ class _FinancesTabState extends State<FinancesTab> {
                               children: [
                                 Text(
                                   '${isExpense ? "-" : "+"}${_formatAmount(item.amount)} $curLabel',
-                                  style: GoogleFonts.lemonada(
+                                  style: GoogleFonts.cairo(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 11,
                                     color: isExpense ? AppColors.dangerDeep : AppColors.financesDeep,
@@ -1557,7 +1557,7 @@ class _FinancesTabState extends State<FinancesTab> {
                                         showDialog(
                                           context: context,
                                           builder: (dCtx) => AlertDialog(
-                                            title: Text('حذف العملية؟', style: GoogleFonts.lemonada(fontSize: 14)),
+                                            title: Text('حذف العملية؟', style: GoogleFonts.cairo(fontSize: 14)),
                                             content: Text('هل أنت متأكد من حذف هذه الحركة المالية؟', style: GoogleFonts.tajawal()),
                                             actions: [
                                               TextButton(
@@ -1662,7 +1662,7 @@ class _FinancesTabState extends State<FinancesTab> {
               Flexible(
                 child: Text(
                   value,
-                  style: GoogleFonts.lemonada(
+                  style: GoogleFonts.cairo(
                     fontSize: 17,
                     fontWeight: FontWeight.w800,
                     color: AppColors.ink,
@@ -1866,7 +1866,7 @@ class _FinancesTabState extends State<FinancesTab> {
             children: [
               Text(
                 '🎯 ميزانية وهدف الشهر',
-                style: GoogleFonts.lemonada(
+                style: GoogleFonts.cairo(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w700,
                   color: AppColors.ink,

@@ -147,9 +147,16 @@ class _ChatScreenState extends State<ChatScreen> {
           height: MediaQuery.of(context).size.height * 0.72,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
           decoration: const BoxDecoration(
-            color: AppColors.paper,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border(top: BorderSide(color: AppColors.ink, width: 2.5)),
+            color: AppColors.surfaceCard,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border(top: BorderSide(color: AppColors.hairline, width: 1.0)),
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x141A281F),
+                blurRadius: 32,
+                offset: Offset(0, -8),
+              ),
+            ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -163,7 +170,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       const SizedBox(width: 8),
                       Text(
                         'أرشيف المحادثات',
-                        style: GoogleFonts.lemonada(
+                        style: GoogleFonts.cairo(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
                           color: AppColors.ink,
@@ -350,7 +357,7 @@ class _ChatScreenState extends State<ChatScreen> {
           child: Container(
             decoration: const BoxDecoration(
               color: AppColors.surfaceCard,
-              border: Border(bottom: BorderSide(color: AppColors.ink, width: 2)),
+              border: Border(bottom: BorderSide(color: AppColors.hairline, width: 1.0)),
             ),
             child: SafeArea(
               child: Padding(
@@ -370,8 +377,8 @@ class _ChatScreenState extends State<ChatScreen> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: AppColors.brandWash,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.ink, width: 1.8),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: AppColors.hairline, width: 1.0),
                       ),
                       child: const Text('🧠', style: TextStyle(fontSize: 20)),
                     ),
@@ -383,7 +390,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         children: [
                           Text(
                             'اسأل دوّنلي',
-                            style: GoogleFonts.lemonada(
+                            style: GoogleFonts.cairo(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
                               color: AppColors.ink,
@@ -620,7 +627,7 @@ class _ChatScreenState extends State<ChatScreen> {
             const SizedBox(height: 24),
             Text(
               'مكالمة صوتية مباشرة مع دوّنلي',
-              style: GoogleFonts.lemonada(
+              style: GoogleFonts.cairo(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
                 color: AppColors.ink,
@@ -664,14 +671,14 @@ class _ChatScreenState extends State<ChatScreen> {
               decoration: BoxDecoration(
                 color: AppColors.brandWash,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.ink, width: 2),
+                border: Border.all(color: AppColors.hairline, width: 1.0),
               ),
               child: const Text('💡', style: TextStyle(fontSize: 32)),
             ),
             const SizedBox(height: 14),
             Text(
               'سقسي ولا تراجع يومياتك مع دوّنلي',
-              style: GoogleFonts.lemonada(
+              style: GoogleFonts.cairo(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
                 color: AppColors.ink,
@@ -875,10 +882,10 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget _buildNotebookInputBar(ChatProvider chat) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: const BoxDecoration(
         color: AppColors.surfaceCard,
-        border: Border(top: BorderSide(color: AppColors.ink, width: 2)),
+        border: Border(top: BorderSide(color: AppColors.hairline, width: 1.0)),
       ),
       child: SafeArea(
         top: false,
@@ -901,21 +908,21 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             Expanded(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
-                  color: AppColors.paper,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.ink, width: 1.5),
+                  color: AppColors.brandSubtle,
+                  borderRadius: BorderRadius.circular(AppRadii.pill),
+                  border: Border.all(color: AppColors.hairline, width: 1.0),
                 ),
                 child: TextField(
                   controller: _textController,
-                  style: GoogleFonts.tajawal(fontSize: 13.5, color: AppColors.ink),
+                  style: GoogleFonts.tajawal(fontSize: 14, color: AppColors.ink),
                   decoration: InputDecoration(
                     hintText: 'سقسي دوّنلي على أي عفسة…',
-                    hintStyle: GoogleFonts.tajawal(fontSize: 12.5, color: AppColors.inkMuted),
+                    hintStyle: GoogleFonts.tajawal(fontSize: 13, color: AppColors.inkMuted),
                     border: InputBorder.none,
                     isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 9),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 10),
                   ),
                   onSubmitted: (_) => _sendMessage(),
                 ),
@@ -925,17 +932,16 @@ class _ChatScreenState extends State<ChatScreen> {
             // Send button
             InkWell(
               onTap: () => _sendMessage(),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadii.pill),
               child: Container(
                 width: 38,
                 height: 38,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   color: AppColors.brand,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.ink, width: 1.8),
+                  shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.arrow_upward, size: 20, color: Colors.white),
+                child: const Icon(Icons.arrow_upward_rounded, size: 20, color: Colors.white),
               ),
             ),
           ],

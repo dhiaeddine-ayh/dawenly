@@ -35,9 +35,9 @@ class HabitsTab extends StatelessWidget {
             bottom: MediaQuery.of(context).viewInsets.bottom + 24,
           ),
           decoration: const BoxDecoration(
-            color: AppColors.paper,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border(top: BorderSide(color: AppColors.ink, width: 2)),
+            color: AppColors.surfaceCard,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border(top: BorderSide(color: AppColors.hairline, width: 1.0)),
           ),
           child: SingleChildScrollView(
             physics: const ClampingScrollPhysics(),
@@ -45,9 +45,20 @@ class HabitsTab extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Center(
+                  child: Container(
+                    width: 44,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: AppColors.hairlineStrong,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
                 Text(
                   'عادة جديدة 🔁',
-                  style: GoogleFonts.lemonada(
+                  style: GoogleFonts.cairo(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: AppColors.ink,
@@ -155,7 +166,7 @@ class HabitsTab extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       'كل يوم تكمّل،\nوالشعلة تكبر 🔥',
-                      style: GoogleFonts.lemonada(
+                      style: GoogleFonts.cairo(
                         fontSize: 21,
                         fontWeight: FontWeight.w700,
                         color: AppColors.ink,
@@ -206,7 +217,7 @@ class HabitsTab extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         '$totalStreak يوم استمرارية',
-                        style: GoogleFonts.lemonada(
+                        style: GoogleFonts.cairo(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                           color: AppColors.habitsDeep,
@@ -233,7 +244,7 @@ class HabitsTab extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(
                     'مازال ما عندك حتى عادة مسجلة',
-                    style: GoogleFonts.lemonada(
+                    style: GoogleFonts.cairo(
                       fontWeight: FontWeight.bold,
                       fontSize: 15,
                       color: AppColors.ink,

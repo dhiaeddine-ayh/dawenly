@@ -76,7 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
       builder: (ctx) => AlertDialog(
         title: Text(
           'عنوان الخادم (Server URL)',
-          style: GoogleFonts.lemonada(fontSize: 16, fontWeight: FontWeight.bold),
+          style: GoogleFonts.cairo(fontSize: 16, fontWeight: FontWeight.bold),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,

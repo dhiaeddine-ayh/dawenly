@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../core/api_client.dart';
 import '../models/habit.dart';
 import '../models/task_item.dart';
@@ -60,6 +61,31 @@ class DataProvider extends ChangeNotifier {
   double get usdRate => _usdRate;
   Map<String, dynamic>? _finBudget;
   Map<String, dynamic>? get finBudget => _finBudget;
+
+  String _quoteBackground = 'sunset';
+  String get quoteBackground => _quoteBackground;
+
+  String get quoteBackgroundAsset {
+    switch (_quoteBackground) {
+      case 'night':
+        return 'assets/illustrations/quote_bg_night.png';
+      case 'aurora':
+        return 'assets/illustrations/quote_bg_aurora.png';
+      case 'sunset':
+      default:
+        return 'assets/illustrations/quote_bg_sunset.png';
+    }
+  }
+
+  Future<void> setQuoteBackground(String bg) async {
+    if (_quoteBackground == bg) return;
+    _quoteBackground = bg;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('dawenly_quote_bg', bg);
+    } catch (_) {}
+  }
 
   final TextEditingController _composerController = TextEditingController();
   TextEditingController get composerController => _composerController;
@@ -125,6 +151,14 @@ class DataProvider extends ChangeNotifier {
     notifyListeners();
 
     bool loadedFromApi = false;
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final savedBg = prefs.getString('dawenly_quote_bg');
+      if (savedBg != null && savedBg.isNotEmpty) {
+        _quoteBackground = savedBg;
+      }
+    } catch (_) {}
 
     try {
       await _api.init();
@@ -657,7 +691,7 @@ class DataProvider extends ChangeNotifier {
     await _cacheCurrentStateLocally();
   }
 
-  Future<bool> addTask(String title, {String? date, String? time, String? note, String? resources}) async {
+  Future<bool> addTask(String title, {String? date, String? time, String? note, String? resources, String? category}) async {
     final newId = DateTime.now().millisecondsSinceEpoch % 1000000;
     _tasks.insert(
       0,
@@ -669,6 +703,7 @@ class DataProvider extends ChangeNotifier {
         time: time,
         note: note,
         resources: resources,
+        category: category,
       ),
     );
     notifyListeners();
@@ -679,6 +714,7 @@ class DataProvider extends ChangeNotifier {
         'dueDate': date ?? '',
         'dueTime': time,
         'note': note,
+        'category': category,
         'resources': resources,
       });
       if (res.statusCode == 200) {
@@ -1441,10 +1477,10 @@ class DataProvider extends ChangeNotifier {
     return filtered.isNotEmpty ? filtered : _tasks.take(4).toList();
   }
 
-  Future<void> addQuickTask(String title, {String? time}) async {
+  Future<void> addQuickTask(String title, {String? time, String? category}) async {
     if (title.trim().isEmpty) return;
     final todayStr = DateTime.now().toIso8601String().substring(0, 10);
-    await addTask(title.trim(), date: todayStr, time: time);
+    await addTask(title.trim(), date: todayStr, time: time, category: category);
   }
 
   int get computedStreak {

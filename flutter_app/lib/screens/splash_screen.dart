@@ -82,10 +82,11 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               const SizedBox(height: 20),
               Text(
                 AppConstants.appName,
-                style: GoogleFonts.lemonada(
+                style: GoogleFonts.cairo(
                   fontSize: 32,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
                   color: AppColors.ink,
+                  letterSpacing: -0.5,
                 ),
               ),
               const SizedBox(height: 8),

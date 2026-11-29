@@ -106,14 +106,14 @@ class _VoiceModalState extends State<VoiceModal> with SingleTickerProviderStateM
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
         decoration: const BoxDecoration(
-          color: AppColors.paper,
+          color: AppColors.surfaceCard,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-          border: Border(top: BorderSide(color: AppColors.ink, width: 2.5)),
+          border: Border(top: BorderSide(color: AppColors.hairline, width: 1.0)),
           boxShadow: [
             BoxShadow(
-              color: Color(0x2E282420),
-              blurRadius: 30,
-              offset: Offset(0, -10),
+              color: Color(0x141A281F),
+              blurRadius: 32,
+              offset: Offset(0, -8),
             ),
           ],
         ),
@@ -127,7 +127,7 @@ class _VoiceModalState extends State<VoiceModal> with SingleTickerProviderStateM
                   width: 44,
                   height: 5,
                   decoration: BoxDecoration(
-                    color: AppColors.inkFaint,
+                    color: AppColors.hairlineStrong,
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
@@ -135,10 +135,10 @@ class _VoiceModalState extends State<VoiceModal> with SingleTickerProviderStateM
                 Text(
                   voice.isProcessing
                       ? (widget.transcribeOnly
-                          ? 'راني نفرّغ صوتك محلياً…'
-                          : 'راني نفرغ ونرتبلك تدويناتك بالذكاء الاصطناعي…')
-                      : 'احكيلي نهارك، مصاريفك، ولا عاداتك… 🎙️',
-                  style: GoogleFonts.lemonada(
+                          ? 'جاري تفريغ صوتك محلياً…'
+                          : 'جاري التفريغ والترتيب بالذكاء الاصطناعي…')
+                      : 'احكيلي نهارك، مصاريفك، أو عاداتك… 🎙️',
+                  style: GoogleFonts.cairo(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: AppColors.ink,
@@ -149,9 +149,9 @@ class _VoiceModalState extends State<VoiceModal> with SingleTickerProviderStateM
                 Text(
                   voice.isProcessing
                       ? (widget.transcribeOnly
-                          ? 'ثواني برك ونحطو الكلام فالخانة ✍️'
-                          : 'ثواني برك ونفرغو الصوت ونعدلو الكلام ونرتبولك كل عفسة 🌿')
-                      : 'اهدر بطبيعتك، ودوّنلي يفرّغ صوتك محلياً 🌿',
+                          ? 'لحظات فقط ونضع النص في الخانة ✍️'
+                          : 'لحظات فقط لترتيب وتسجيل كل ما ذكرته 🌿')
+                      : 'تحدث بطبيعتك، ودوّنلي يتكفل بالباقي 🌿',
                   style: GoogleFonts.tajawal(
                     fontSize: 12.5,
                     color: AppColors.inkMuted,
@@ -160,7 +160,7 @@ class _VoiceModalState extends State<VoiceModal> with SingleTickerProviderStateM
                 ),
                 const SizedBox(height: 28),
 
-                // Pulsing Voice Indicator with ink border and soft glow (Tappable)
+                // Pulsing Voice Indicator with soft glowing halo
                 AnimatedBuilder(
                   animation: _animController,
                   builder: (context, child) {
@@ -180,12 +180,11 @@ class _VoiceModalState extends State<VoiceModal> with SingleTickerProviderStateM
                             color: voice.isProcessing
                                 ? AppColors.habits
                                 : AppColors.brand,
-                            border: Border.all(color: AppColors.ink, width: 2.5),
                             boxShadow: [
                               BoxShadow(
                                 color: (voice.isProcessing ? AppColors.habits : AppColors.brand)
                                     .withOpacity(0.35 + (_animController.value * 0.2)),
-                                blurRadius: 25,
+                                blurRadius: 28,
                                 spreadRadius: 6,
                               ),
                             ],
@@ -193,7 +192,7 @@ class _VoiceModalState extends State<VoiceModal> with SingleTickerProviderStateM
                           child: Center(
                             child: voice.isProcessing
                                 ? const CircularProgressIndicator(color: Colors.white, strokeWidth: 3)
-                                : const Icon(Icons.mic, size: 46, color: Colors.white),
+                                : const Icon(Icons.mic, size: 44, color: Colors.white),
                           ),
                         ),
                       ),
@@ -203,7 +202,7 @@ class _VoiceModalState extends State<VoiceModal> with SingleTickerProviderStateM
 
                 // Live waveform equalizer bars while recording
                 if (voice.isRecording) ...[
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(7, (index) {
@@ -227,8 +226,8 @@ class _VoiceModalState extends State<VoiceModal> with SingleTickerProviderStateM
                 const SizedBox(height: 12),
                 Text(
                   voice.isProcessing
-                      ? 'راني نفرغ ونرتب فالكلام…'
-                      : 'كليكي على الميكروفون كي تكمّل',
+                      ? 'جاري المعالجة الذكية…'
+                      : 'انقر على الميكروفون عند الانتهاء',
                   style: GoogleFonts.tajawal(
                     fontSize: 11.5,
                     color: AppColors.inkMuted,
@@ -237,22 +236,22 @@ class _VoiceModalState extends State<VoiceModal> with SingleTickerProviderStateM
 
                 const SizedBox(height: 12),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceCard,
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: AppColors.ink, width: 1.5),
+                    color: AppColors.brandSubtle,
+                    borderRadius: BorderRadius.circular(AppRadii.pill),
+                    border: Border.all(color: AppColors.hairline, width: 1.0),
                   ),
                   child: Text(
                     voice.formattedDuration,
-                    style: GoogleFonts.tajawal(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.5,
-                    color: AppColors.ink,
+                    style: GoogleFonts.cairo(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.2,
+                      color: AppColors.brand,
+                    ),
                   ),
                 ),
-              ),
               const SizedBox(height: 24),
 
               // Controls: Cancel & Done

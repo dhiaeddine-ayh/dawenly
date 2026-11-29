@@ -41,3 +41,20 @@ flutter:
     - assets/icons/
     - assets/logo/
     - assets/illustrations/
+    - assets/fonts/
+
+  fonts:
+    - family: ArefRuqaa
+      fonts:
+        - asset: assets/fonts/ArefRuqaa-Regular.ttf
+        - asset: assets/fonts/ArefRuqaa-Bold.ttf
+          weight: 700
+    - family: Marhey
+      fonts:
+        - asset: assets/fonts/Marhey-Bold.ttf
+          weight: 700
+    - family: ReemKufi
+      fonts:
+        - asset: assets/fonts/ReemKufi-Bold.ttf
+          weight: 700
+

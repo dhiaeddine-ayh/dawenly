@@ -44,9 +44,9 @@ class _HealthTabState extends State<HealthTab> {
             bottom: MediaQuery.of(context).viewInsets.bottom + 24,
           ),
           decoration: const BoxDecoration(
-            color: AppColors.paper,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border(top: BorderSide(color: AppColors.ink, width: 2)),
+            color: AppColors.surfaceCard,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border(top: BorderSide(color: AppColors.hairline, width: 1.0)),
           ),
           child: SingleChildScrollView(
             physics: const ClampingScrollPhysics(),
@@ -54,9 +54,20 @@ class _HealthTabState extends State<HealthTab> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                Center(
+                  child: Container(
+                    width: 44,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: AppColors.hairlineStrong,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
                 Text(
                   'تسجيل صحي / دوائي 🩺',
-                  style: GoogleFonts.lemonada(
+                  style: GoogleFonts.cairo(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: AppColors.ink,
@@ -145,7 +156,7 @@ class _HealthTabState extends State<HealthTab> {
                     const SizedBox(height: 6),
                     Text(
                       'بدنك واش راه يقولك',
-                      style: GoogleFonts.lemonada(
+                      style: GoogleFonts.cairo(
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
                         color: AppColors.ink,
@@ -175,7 +186,7 @@ class _HealthTabState extends State<HealthTab> {
                   children: [
                     Text(
                       'مزاجك اليوم 🧠',
-                      style: GoogleFonts.lemonada(
+                      style: GoogleFonts.cairo(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: AppColors.ink,
@@ -274,7 +285,7 @@ class _HealthTabState extends State<HealthTab> {
                   children: [
                     Text(
                       'صحتك على الجسم',
-                      style: GoogleFonts.lemonada(
+                      style: GoogleFonts.cairo(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: AppColors.ink,

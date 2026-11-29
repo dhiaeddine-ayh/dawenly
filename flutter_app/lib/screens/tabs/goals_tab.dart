@@ -215,9 +215,9 @@ class _GoalsTabState extends State<GoalsTab> {
             bottom: MediaQuery.of(context).viewInsets.bottom + 24,
           ),
           decoration: const BoxDecoration(
-            color: AppColors.paper,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border(top: BorderSide(color: AppColors.ink, width: 2)),
+            color: AppColors.surfaceCard,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border(top: BorderSide(color: AppColors.hairline, width: 1.0)),
           ),
           child: SingleChildScrollView(
             physics: const ClampingScrollPhysics(),
@@ -230,7 +230,7 @@ class _GoalsTabState extends State<GoalsTab> {
                   children: [
                     Text(
                       'تعديل الهدف ✏️',
-                      style: GoogleFonts.lemonada(
+                      style: GoogleFonts.cairo(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: AppColors.ink,
@@ -350,9 +350,9 @@ class _GoalsTabState extends State<GoalsTab> {
               bottom: MediaQuery.of(context).viewInsets.bottom + 24,
             ),
             decoration: const BoxDecoration(
-              color: AppColors.paper,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-              border: Border(top: BorderSide(color: AppColors.ink, width: 2)),
+              color: AppColors.surfaceCard,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              border: Border(top: BorderSide(color: AppColors.hairline, width: 1.0)),
             ),
             child: SingleChildScrollView(
               physics: const ClampingScrollPhysics(),
@@ -366,7 +366,7 @@ class _GoalsTabState extends State<GoalsTab> {
                       Expanded(
                         child: Text(
                           '🎯 ${freshGoal.title}',
-                          style: GoogleFonts.lemonada(
+                          style: GoogleFonts.cairo(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: AppColors.ink,
@@ -495,7 +495,7 @@ class _GoalsTabState extends State<GoalsTab> {
                   // 📜 سجل تقدّم الهدف (Log History)
                   Text(
                     '📜 سجل التحديثات',
-                    style: GoogleFonts.lemonada(
+                    style: GoogleFonts.cairo(
                       fontSize: 13.5,
                       fontWeight: FontWeight.bold,
                       color: AppColors.ink,
@@ -552,7 +552,7 @@ class _GoalsTabState extends State<GoalsTab> {
                               children: [
                                 Text(
                                   deltaText,
-                                  style: GoogleFonts.lemonada(
+                                  style: GoogleFonts.cairo(
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold,
                                     color: isPos ? const Color(0xFF3A647F) : AppColors.dangerDeep,
@@ -633,7 +633,7 @@ class _GoalsTabState extends State<GoalsTab> {
     showDialog(
       context: context,
       builder: (dCtx) => AlertDialog(
-        title: Text('تعديل بند السجل ✏️', style: GoogleFonts.lemonada(fontSize: 14)),
+        title: Text('تعديل بند السجل ✏️', style: GoogleFonts.cairo(fontSize: 14)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -693,9 +693,9 @@ class _GoalsTabState extends State<GoalsTab> {
               bottom: MediaQuery.of(context).viewInsets.bottom + 24,
             ),
             decoration: const BoxDecoration(
-              color: AppColors.paper,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-              border: Border(top: BorderSide(color: AppColors.ink, width: 2)),
+              color: AppColors.surfaceCard,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              border: Border(top: BorderSide(color: AppColors.hairline, width: 1.0)),
             ),
             child: SingleChildScrollView(
               physics: const ClampingScrollPhysics(),
@@ -708,7 +708,7 @@ class _GoalsTabState extends State<GoalsTab> {
                     children: [
                       Text(
                         '${metric.emoji ?? "📊"} ${metric.title}',
-                        style: GoogleFonts.lemonada(
+                        style: GoogleFonts.cairo(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                           color: AppColors.ink,
@@ -765,7 +765,7 @@ class _GoalsTabState extends State<GoalsTab> {
                               children: [
                                 Text(
                                   '${_arNum(h.value)}$unit',
-                                  style: GoogleFonts.lemonada(
+                                  style: GoogleFonts.cairo(
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold,
                                     color: const Color(0xFF3A647F),
@@ -834,9 +834,9 @@ class _GoalsTabState extends State<GoalsTab> {
             bottom: MediaQuery.of(context).viewInsets.bottom + 24,
           ),
           decoration: const BoxDecoration(
-            color: AppColors.paper,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border(top: BorderSide(color: AppColors.ink, width: 2)),
+            color: AppColors.surfaceCard,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border(top: BorderSide(color: AppColors.hairline, width: 1.0)),
           ),
           child: SingleChildScrollView(
             physics: const ClampingScrollPhysics(),
@@ -849,7 +849,7 @@ class _GoalsTabState extends State<GoalsTab> {
                   children: [
                     Text(
                       'تعديل المتتبِّع ✏️',
-                      style: GoogleFonts.lemonada(
+                      style: GoogleFonts.cairo(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: AppColors.ink,
@@ -967,7 +967,7 @@ class _GoalsTabState extends State<GoalsTab> {
               // Center percentage: %١٤ matching screenshot
               Text(
                 '%${_arNum(animatedPct.round())}',
-                style: GoogleFonts.lemonada(
+                style: GoogleFonts.cairo(
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
                   color: const Color(0xFF3A647F),
@@ -1047,7 +1047,7 @@ class _GoalsTabState extends State<GoalsTab> {
               children: [
                 Text(
                   'هدف جديد',
-                  style: GoogleFonts.lemonada(
+                  style: GoogleFonts.cairo(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: AppColors.ink,
@@ -1139,7 +1139,7 @@ class _GoalsTabState extends State<GoalsTab> {
                   const SizedBox(height: 12),
                   Text(
                     'لا توجد أهداف بعد',
-                    style: GoogleFonts.lemonada(
+                    style: GoogleFonts.cairo(
                       fontWeight: FontWeight.bold,
                       fontSize: 15,
                       color: AppColors.ink,
@@ -1324,7 +1324,7 @@ class _GoalsTabState extends State<GoalsTab> {
                                     showDialog(
                                       context: context,
                                       builder: (dCtx) => AlertDialog(
-                                        title: Text('حذف الهدف؟', style: GoogleFonts.lemonada(fontSize: 14)),
+                                        title: Text('حذف الهدف؟', style: GoogleFonts.cairo(fontSize: 14)),
                                         content: Text('هل أنت متأكد من حذف هدف «${g.title}»؟', style: GoogleFonts.tajawal()),
                                         actions: [
                                           TextButton(onPressed: () => Navigator.pop(dCtx), child: const Text('إلغاء')),
@@ -1385,7 +1385,7 @@ class _GoalsTabState extends State<GoalsTab> {
               children: [
                 Text(
                   'متتبّع جديد',
-                  style: GoogleFonts.lemonada(
+                  style: GoogleFonts.cairo(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: AppColors.ink,
@@ -1470,7 +1470,7 @@ class _GoalsTabState extends State<GoalsTab> {
                   const SizedBox(height: 8),
                   Text(
                     'لا توجد متتبِّعات بعد',
-                    style: GoogleFonts.lemonada(
+                    style: GoogleFonts.cairo(
                       fontWeight: FontWeight.bold,
                       fontSize: 14,
                       color: AppColors.ink,
@@ -1557,7 +1557,7 @@ class _GoalsTabState extends State<GoalsTab> {
                                 showDialog(
                                   context: context,
                                   builder: (dCtx) => AlertDialog(
-                                    title: Text('حذف المتتبِّع؟', style: GoogleFonts.lemonada(fontSize: 14)),
+                                    title: Text('حذف المتتبِّع؟', style: GoogleFonts.cairo(fontSize: 14)),
                                     content: Text('هل تريد حذف متتبِّع «${m.title}» وسجلاته؟', style: GoogleFonts.tajawal()),
                                     actions: [
                                       TextButton(onPressed: () => Navigator.pop(dCtx), child: const Text('إلغاء')),

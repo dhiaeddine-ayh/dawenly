@@ -27,12 +27,10 @@ class NotifModal extends StatelessWidget {
         maxHeight: MediaQuery.of(context).size.height * 0.75,
       ),
       decoration: const BoxDecoration(
-        color: AppColors.paper,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        color: AppColors.surfaceCard,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         border: Border(
-          top: BorderSide(color: AppColors.ink, width: 2),
-          left: BorderSide(color: AppColors.ink, width: 2),
-          right: BorderSide(color: AppColors.ink, width: 2),
+          top: BorderSide(color: AppColors.hairline, width: 1.0),
         ),
         boxShadow: [AppShadows.lg],
       ),
@@ -52,7 +50,7 @@ class NotifModal extends StatelessWidget {
                     children: [
                       Text(
                         'الإشعارات',
-                        style: GoogleFonts.lemonada(
+                        style: GoogleFonts.cairo(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: AppColors.ink,

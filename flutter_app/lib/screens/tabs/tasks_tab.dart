@@ -330,7 +330,7 @@ class _TasksTabState extends State<TasksTab> {
               const SizedBox(height: 14),
               Text(
                 'متأكد أنك تريد حذفها؟',
-                style: GoogleFonts.lemonada(
+                style: GoogleFonts.cairo(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: AppColors.ink,
@@ -434,9 +434,9 @@ class _TasksTabState extends State<TasksTab> {
               bottom: MediaQuery.of(context).viewInsets.bottom + 24,
             ),
             decoration: const BoxDecoration(
-              color: AppColors.paper,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-              border: Border(top: BorderSide(color: AppColors.ink, width: 2)),
+              color: AppColors.surfaceCard,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              border: Border(top: BorderSide(color: AppColors.hairline, width: 1.0)),
             ),
             child: SingleChildScrollView(
               physics: const ClampingScrollPhysics(),
@@ -450,7 +450,7 @@ class _TasksTabState extends State<TasksTab> {
                       Expanded(
                         child: Text(
                           '${freshTask.done ? "✅ " : "📋 "}${freshTask.title}',
-                          style: GoogleFonts.lemonada(
+                          style: GoogleFonts.cairo(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: AppColors.ink,
@@ -668,9 +668,9 @@ class _TasksTabState extends State<TasksTab> {
               bottom: MediaQuery.of(context).viewInsets.bottom + 24,
             ),
             decoration: const BoxDecoration(
-              color: AppColors.paper,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-              border: Border(top: BorderSide(color: AppColors.ink, width: 2)),
+              color: AppColors.surfaceCard,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              border: Border(top: BorderSide(color: AppColors.hairline, width: 1.0)),
             ),
             child: SingleChildScrollView(
               physics: const ClampingScrollPhysics(),
@@ -683,7 +683,7 @@ class _TasksTabState extends State<TasksTab> {
                     children: [
                       Text(
                         'تعديل مهمة ✏️',
-                        style: GoogleFonts.lemonada(
+                        style: GoogleFonts.cairo(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
                           color: AppColors.ink,
@@ -1038,7 +1038,7 @@ class _TasksTabState extends State<TasksTab> {
               const SizedBox(height: 6),
               Text(
                 'المهام والتقويم',
-                style: GoogleFonts.lemonada(
+                style: GoogleFonts.cairo(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
                   color: AppColors.ink,
@@ -1122,7 +1122,7 @@ class _TasksTabState extends State<TasksTab> {
             children: [
               Text(
                 monthTitle,
-                style: GoogleFonts.lemonada(
+                style: GoogleFonts.cairo(
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
                   color: AppColors.ink,
@@ -1342,7 +1342,7 @@ class _TasksTabState extends State<TasksTab> {
               Expanded(
                 child: Text(
                   title,
-                  style: GoogleFonts.lemonada(
+                  style: GoogleFonts.cairo(
                     fontSize: 14.5,
                     fontWeight: FontWeight.bold,
                     color: AppColors.ink,
@@ -1582,7 +1582,7 @@ class _TasksTabState extends State<TasksTab> {
             children: [
               Text(
                 '📌 مهام عامة',
-                style: GoogleFonts.lemonada(
+                style: GoogleFonts.cairo(
                   fontSize: 14.5,
                   fontWeight: FontWeight.bold,
                   color: AppColors.ink,

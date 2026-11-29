@@ -22,12 +22,15 @@ class MoreSheet extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         color: AppColors.surfaceCard,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        border: Border(
+          top: BorderSide(color: AppColors.hairline, width: 1.0),
+        ),
         boxShadow: [
           BoxShadow(
-            color: Color(0x2E282420),
-            blurRadius: 40,
-            offset: Offset(0, -12),
+            color: Color(0x141A281F),
+            blurRadius: 32,
+            offset: Offset(0, -8),
           ),
         ],
       ),
@@ -43,10 +46,10 @@ class MoreSheet extends StatelessWidget {
               child: Column(
                 children: [
                   Container(
-                    width: 42,
+                    width: 44,
                     height: 5,
                     decoration: BoxDecoration(
-                      color: AppColors.hairline,
+                      color: AppColors.hairlineStrong,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   ),
@@ -56,7 +59,7 @@ class MoreSheet extends StatelessWidget {
                     children: [
                       Text(
                         'أقسام أكثر',
-                        style: GoogleFonts.lemonada(
+                        style: GoogleFonts.cairo(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: AppColors.ink,

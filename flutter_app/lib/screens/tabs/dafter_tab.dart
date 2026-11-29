@@ -107,7 +107,7 @@ class _DafterTabState extends State<DafterTab> {
                     const SizedBox(height: 6),
                     Text(
                       'دفترك',
-                      style: GoogleFonts.lemonada(
+                      style: GoogleFonts.cairo(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                         color: AppColors.ink,
@@ -225,7 +225,7 @@ class _DafterTabState extends State<DafterTab> {
                   const SizedBox(width: 8),
                   Text(
                     'احكي لدوّنلي على نهارك…',
-                    style: GoogleFonts.lemonada(
+                    style: GoogleFonts.cairo(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: AppColors.ink,
@@ -306,7 +306,7 @@ class _DafterTabState extends State<DafterTab> {
                   const SizedBox(width: 8),
                   Text(
                     'تخمام وكلام حُرّ',
-                    style: GoogleFonts.lemonada(
+                    style: GoogleFonts.cairo(
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       color: AppColors.ink,
@@ -382,7 +382,7 @@ class _DafterTabState extends State<DafterTab> {
             children: [
               Text(
                 'فكرة جديدة 💡',
-                style: GoogleFonts.lemonada(
+                style: GoogleFonts.cairo(
                   fontSize: 14.5,
                   fontWeight: FontWeight.bold,
                   color: AppColors.ink,
@@ -443,7 +443,7 @@ class _DafterTabState extends State<DafterTab> {
             children: [
               Text(
                 'مشكلة ولا عفسة مقلقتك 🧩',
-                style: GoogleFonts.lemonada(
+                style: GoogleFonts.cairo(
                   fontSize: 14.5,
                   fontWeight: FontWeight.bold,
                   color: AppColors.ink,

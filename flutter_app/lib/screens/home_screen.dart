@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+
 import '../core/constants.dart';
 import '../core/design_system/daftar_topbar.dart';
 import '../core/design_system/daftar_bottom_nav.dart';
@@ -68,13 +69,13 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surfaceCard,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.ink, width: 2),
+          borderRadius: BorderRadius.circular(24),
+          side: const BorderSide(color: AppColors.hairline, width: 1.0),
         ),
         title: Text(
           'بلّغ عن مشكلة 🐞',
-          style: GoogleFonts.lemonada(
-            fontSize: 15,
+          style: GoogleFonts.cairo(
+            fontSize: 16,
             fontWeight: FontWeight.bold,
             color: AppColors.ink,
           ),
@@ -85,27 +86,26 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Text(
               'إذا واجهتك أي مشكلة أو كان لديك اقتراح، اكتبه وسنتابعه فوراً.',
-              style: GoogleFonts.tajawal(fontSize: 12.5, color: AppColors.inkMuted),
+              style: GoogleFonts.tajawal(
+                fontSize: 12.5,
+                color: AppColors.inkMuted,
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             TextField(
               controller: titleController,
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 labelText: 'عنوان المشكلة أو الملاحظة',
-                labelStyle: GoogleFonts.tajawal(fontSize: 12),
                 hintText: 'مثال: خطأ في إضافة هدف',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
               ),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: descController,
               maxLines: 3,
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 labelText: 'التفاصيل',
-                labelStyle: GoogleFonts.tajawal(fontSize: 12),
                 hintText: 'اشرح ما حدث بالتفصيل...',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
               ),
             ),
           ],
@@ -113,20 +113,29 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('إلغاء', style: GoogleFonts.tajawal(color: AppColors.inkMuted)),
+            child: Text(
+              'إلغاء',
+              style: GoogleFonts.tajawal(color: AppColors.inkMuted),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.brand,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadii.pill),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             ),
             onPressed: () async {
               final title = titleController.text.trim();
               final desc = descController.text.trim();
               if (title.isNotEmpty) {
                 final fullMsg = desc.isNotEmpty ? '$title\n\n$desc' : title;
-                await context.read<DataProvider>().reportIssue(fullMsg, page: '/flutter-home');
+                await context.read<DataProvider>().reportIssue(
+                  fullMsg,
+                  page: '/flutter-home',
+                );
                 if (ctx.mounted) Navigator.pop(ctx);
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -138,7 +147,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 }
               }
             },
-            child: Text('إرسال', style: GoogleFonts.tajawal(fontWeight: FontWeight.bold)),
+            child: Text(
+              'إرسال',
+              style: GoogleFonts.tajawal(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -162,6 +174,7 @@ class _HomeScreenState extends State<HomeScreen> {
               DwTab.finances,
               DwTab.tasks,
               DwTab.dafter,
+              DwTab.settings,
             ];
             if (index >= 0 && index < tabMap.length) {
               setState(() => _currentTab = tabMap[index]);
@@ -208,18 +221,28 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final data = context.watch<DataProvider>();
     final unread = data.unreadNotificationsCount;
+    final isOverview = _currentTab == DwTab.overview;
 
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         key: _scaffoldKey,
+        extendBodyBehindAppBar: isOverview,
+        extendBody: true,
         backgroundColor: AppColors.paper,
-        appBar: DaftarTopBar(
-          onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
-          onRefresh: _handleRefresh,
-          onNotificationsPressed: () => NotifModal.show(context),
-          unreadNotificationsCount: unread,
-        ),
+        appBar: isOverview
+            ? null
+            : DaftarTopBar(
+                userName: data.userName.isNotEmpty ? data.userName : 'دَوْلي',
+                onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                onRefresh: _handleRefresh,
+                onNotificationsPressed: () => NotifModal.show(context),
+                onStatsPressed: () =>
+                    setState(() => _currentTab = DwTab.habits),
+                onProfilePressed: () =>
+                    setState(() => _currentTab = DwTab.settings),
+                unreadNotificationsCount: unread,
+              ),
         drawer: DwSidebar(
           currentTab: _currentTab,
           onSelectTab: (tab) {
@@ -241,39 +264,53 @@ class _HomeScreenState extends State<HomeScreen> {
           },
           unreadNotificationsCount: unread,
         ),
-        body: Stack(
-          children: [
-            // محتوى الصفحة الحالية
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              child: KeyedSubtree(
-                key: ValueKey(_currentTab),
-                child: _buildCurrentView(),
+        body: Container(
+          decoration: const BoxDecoration(
+            image: DecorationImage(
+              image: AssetImage('assets/illustrations/hero_misty_bg.png'),
+              fit: BoxFit.cover,
+            ),
+          ),
+          child: Stack(
+            children: [
+              // محتوى الصفحة الحالية
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                child: KeyedSubtree(
+                  key: ValueKey(_currentTab),
+                  child: _buildCurrentView(),
+                ),
               ),
-            ),
 
-            // الأزرار العائمة مع الهالات الناعمة المطابقة للقطة الشاشة
-            DaftarFabs(
-              onVoicePressed: () async {
-                final dataProvider = context.read<DataProvider>();
-                final result = await VoiceModal.show(context, transcribeOnly: true);
-                if (!mounted) return;
-                final text = result?['transcript']?.toString() ?? result?['clean_text']?.toString();
-                if (text != null && text.trim().isNotEmpty) {
-                  if (_currentTab != DwTab.overview) {
-                    setState(() => _currentTab = DwTab.overview);
-                  }
-                  dataProvider.appendVoiceTranscriptToComposer(text);
-                }
-              },
-              onToolsPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const ChatScreen()),
-                );
-              },
-            ),
-          ],
+              // الأزرار العائمة تظهر فقط في الصفحات الأخرى
+              if (!isOverview)
+                DaftarFabs(
+                  onVoicePressed: () async {
+                    final dataProvider = context.read<DataProvider>();
+                    final result = await VoiceModal.show(
+                      context,
+                      transcribeOnly: true,
+                    );
+                    if (!mounted) return;
+                    final text =
+                        result?['transcript']?.toString() ??
+                        result?['clean_text']?.toString();
+                    if (text != null && text.trim().isNotEmpty) {
+                      if (_currentTab != DwTab.overview) {
+                        setState(() => _currentTab = DwTab.overview);
+                      }
+                      dataProvider.appendVoiceTranscriptToComposer(text);
+                    }
+                  },
+                  onToolsPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ChatScreen()),
+                    );
+                  },
+                ),
+            ],
+          ),
         ),
         bottomNavigationBar: DaftarBottomNav(
           currentTab: _currentTab,

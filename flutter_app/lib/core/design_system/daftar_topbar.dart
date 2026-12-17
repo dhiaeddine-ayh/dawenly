@@ -168,16 +168,10 @@ class DaftarTopBar extends StatelessWidget implements PreferredSizeWidget {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              Colors.white,
-              Color(0xFFFAF6FE),
-            ],
+            colors: [Colors.white, Color(0xFFFAF6FE)],
           ),
           shape: BoxShape.circle,
-          border: Border.all(
-            color: Colors.white,
-            width: 1.5,
-          ),
+          border: Border.all(color: Colors.white, width: 1.5),
           boxShadow: const [
             BoxShadow(
               color: Color(0x144A149E),
